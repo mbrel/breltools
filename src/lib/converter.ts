@@ -101,7 +101,10 @@ const MARGIN_PROPERTIES = new Set<CSSProperty>([
   'margin', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'margin-inline', 'margin-block',
 ]);
 
-const NEGATIVE_ALLOWED = MARGIN_PROPERTIES;
+const NEGATIVE_ALLOWED = new Set<CSSProperty>([
+  ...MARGIN_PROPERTIES,
+  'letter-spacing',
+]);
 
 export interface ConversionResult {
    closestClass: string;
