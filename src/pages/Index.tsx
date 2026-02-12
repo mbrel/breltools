@@ -1,13 +1,7 @@
 import { useState, useCallback } from 'react';
-import { CSS_PROPERTIES, CSSProperty, convert, supportsNegative } from '@/lib/converter';
+import { CSSProperty, convert, supportsNegative } from '@/lib/converter';
 import { ResultPanel } from '@/components/ResultPanel';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { PropertyPicker } from '@/components/PropertyPicker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
@@ -42,18 +36,7 @@ const Index = () => {
               <Label htmlFor="css-property" className="text-sm font-medium text-foreground">
                 CSS property
               </Label>
-              <Select value={property} onValueChange={(v) => setProperty(v as CSSProperty)}>
-                <SelectTrigger id="css-property" className="w-full bg-card">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {CSS_PROPERTIES.map((p) => (
-                    <SelectItem key={p} value={p}>
-                      {p}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <PropertyPicker value={property} onValueChange={(v) => setProperty(v)} />
             </div>
 
             <div className="space-y-2">
