@@ -64,6 +64,30 @@ export const CSS_PROPERTIES: CSSProperty[] = [
   'width',
 ];
 
+export const PROPERTY_DESCRIPTIONS: Record<CSSProperty, string> = {
+  'border-radius': 'Rounded corners',
+  'font-size': 'Text size',
+  'gap': 'Space between children',
+  'height': 'Element height',
+  'letter-spacing': 'Space between characters',
+  'line-height': 'Space between lines',
+  'margin': 'Space around all sides',
+  'margin-block': 'Space above & below',
+  'margin-bottom': 'Space below',
+  'margin-inline': 'Space left & right',
+  'margin-left': 'Space on left',
+  'margin-right': 'Space on right',
+  'margin-top': 'Space above',
+  'padding': 'Space inside all sides',
+  'padding-block': 'Space inside top & bottom',
+  'padding-bottom': 'Space inside bottom',
+  'padding-inline': 'Space inside left & right',
+  'padding-left': 'Space inside left',
+  'padding-right': 'Space inside right',
+  'padding-top': 'Space inside top',
+  'width': 'Element width',
+};
+
 const PREFIX_MAP: Record<CSSProperty, string> = {
   'padding': 'p', 'padding-top': 'pt', 'padding-right': 'pr',
   'padding-bottom': 'pb', 'padding-left': 'pl', 'padding-inline': 'px', 'padding-block': 'py',
