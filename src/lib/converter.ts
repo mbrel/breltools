@@ -19,15 +19,20 @@ export const FONT_SIZE_SCALE: Record<string, number> = {
   '7xl': 72, '8xl': 96, '9xl': 128,
 };
 
-// line-height tokens mapped to unitless values, convert via 16px base
-export const LINE_HEIGHT_SCALE: Record<string, number> = {
-   'none': 16, // 1
-   'tight': 20, // 1.25 * 16
-   'snug': 22, // 1.375 * 16
-   'normal': 24, // 1.5 * 16
-   'relaxed': 26, // 1.625 * 16
-   'loose': 32, // 2 * 16
-   '3': 12, '4': 16, '5': 20, '6': 24, '7': 28, '8': 32, '9': 36, '10': 40,
+// Numeric spacing-based line-height tokens (1 unit = 0.25rem = 4px at 16px root)
+export const LINE_HEIGHT_NUMERIC_SCALE: Record<string, number> = {
+   '3': 12, '4': 16, '5': 20, '6': 24, '7': 28, '8': 32,
+   '9': 36, '10': 40, '11': 44, '12': 48, '14': 56, '16': 64,
+};
+
+// Multiplier-based named line-height tokens (unitless, relative to font-size)
+export const LINE_HEIGHT_MULTIPLIER_SCALE: Record<string, number> = {
+   'none': 1,
+   'tight': 1.25,
+   'snug': 1.375,
+   'normal': 1.5,
+   'relaxed': 1.625,
+   'loose': 2,
 };
 
 // letter-spacing tokens in em units (relative to font-size)
@@ -79,6 +84,9 @@ export interface ConversionResult {
    matchedPx: number;
    matchedUnit?: string; // 'px' (default) or 'em'
    arbitraryClass: string;
+   secondaryClass?: string;
+   secondaryValue?: number;
+   secondaryUnit?: string;
 }
 
 function findClosest(scale: Record<string, number>, absPx: number): [string, number] {
@@ -131,11 +139,30 @@ export function convert(prop: CSSProperty, px: number): ConversionResult | null 
 
   // Line height
   if (prop === 'line-height') {
-    const [key, matched] = findClosest(LINE_HEIGHT_SCALE, absPx);
+    const [numKey, numMatched] = findClosest(LINE_HEIGHT_NUMERIC_SCALE, absPx);
+    const [multKey, multMatched] = findClosest(LINE_HEIGHT_MULTIPLIER_SCALE, 0); // just for secondary info
+    // Find closest multiplier (we don't convert to px, just show closest named token)
+    let bestMultKey = 'none';
+    let bestMultVal = 1;
+    let bestMultDiff = Infinity;
+    for (const [k, v] of Object.entries(LINE_HEIGHT_MULTIPLIER_SCALE)) {
+      // We can't truly compare since multipliers are font-size relative,
+      // but we pick the closest by treating input as if font-size were 16px
+      const approxPx = v * 16;
+      const diff = Math.abs(approxPx - absPx);
+      if (diff < bestMultDiff) {
+        bestMultDiff = diff;
+        bestMultKey = k;
+        bestMultVal = v;
+      }
+    }
     return {
-      closestClass: `leading-${key}`,
-      matchedPx: matched,
+      closestClass: `leading-${numKey}`,
+      matchedPx: numMatched,
       arbitraryClass: `leading-[${rawPxStr}]`,
+      secondaryClass: `leading-${bestMultKey}`,
+      secondaryValue: bestMultVal,
+      secondaryUnit: '×',
     };
   }
 
