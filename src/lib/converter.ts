@@ -1,0 +1,158 @@
+// Tailwind default spacing scale: value in px
+export const SPACING_SCALE: Record<string, number> = {
+  '0': 0, 'px': 1, '0.5': 2, '1': 4, '1.5': 6, '2': 8, '2.5': 10,
+  '3': 12, '3.5': 14, '4': 16, '5': 20, '6': 24, '7': 28, '8': 32,
+  '9': 36, '10': 40, '11': 44, '12': 48, '14': 56, '16': 64,
+  '20': 80, '24': 96, '28': 112, '32': 128, '36': 144, '40': 160,
+  '44': 176, '48': 192, '52': 208, '56': 224, '60': 240, '64': 256,
+  '72': 288, '80': 320, '96': 384,
+};
+
+export const RADIUS_SCALE: Record<string, number> = {
+  'none': 0, 'sm': 2, '': 4, 'md': 6, 'lg': 8, 'xl': 12,
+  '2xl': 16, '3xl': 24, 'full': 9999,
+};
+
+export const FONT_SIZE_SCALE: Record<string, number> = {
+  'xs': 12, 'sm': 14, 'base': 16, 'lg': 18, 'xl': 20,
+  '2xl': 24, '3xl': 30, '4xl': 36, '5xl': 48, '6xl': 60,
+  '7xl': 72, '8xl': 96, '9xl': 128,
+};
+
+// line-height tokens mapped to unitless values, convert via 16px base
+export const LINE_HEIGHT_SCALE: Record<string, number> = {
+  'none': 16, // 1
+  'tight': 20, // 1.25 * 16
+  'snug': 22, // 1.375 * 16
+  'normal': 24, // 1.5 * 16
+  'relaxed': 26, // 1.625 * 16
+  'loose': 32, // 2 * 16
+  '3': 12, '4': 16, '5': 20, '6': 24, '7': 28, '8': 32, '9': 36, '10': 40,
+};
+
+export const LETTER_SPACING_SCALE: Record<string, number> = {
+  'tighter': -0.8, // -0.05em * 16
+  'tight': -0.64, // -0.025em * 16 (approx)
+  'normal': 0,
+  'wide': 0.4, // 0.025em * 16
+  'wider': 0.8, // 0.05em * 16
+  'widest': 1.6, // 0.1em * 16
+};
+
+export type CSSProperty =
+  | 'border-radius'
+  | 'font-size' | 'gap'
+  | 'height'
+  | 'letter-spacing' | 'line-height'
+  | 'margin' | 'margin-block' | 'margin-bottom' | 'margin-inline' | 'margin-left' | 'margin-right' | 'margin-top'
+  | 'padding' | 'padding-block' | 'padding-bottom' | 'padding-inline' | 'padding-left' | 'padding-right' | 'padding-top'
+  | 'width';
+
+export const CSS_PROPERTIES: CSSProperty[] = [
+  'border-radius',
+  'font-size', 'gap',
+  'height',
+  'letter-spacing', 'line-height',
+  'margin', 'margin-block', 'margin-bottom', 'margin-inline', 'margin-left', 'margin-right', 'margin-top',
+  'padding', 'padding-block', 'padding-bottom', 'padding-inline', 'padding-left', 'padding-right', 'padding-top',
+  'width',
+];
+
+const PREFIX_MAP: Record<CSSProperty, string> = {
+  'padding': 'p', 'padding-top': 'pt', 'padding-right': 'pr',
+  'padding-bottom': 'pb', 'padding-left': 'pl', 'padding-inline': 'px', 'padding-block': 'py',
+  'margin': 'm', 'margin-top': 'mt', 'margin-right': 'mr',
+  'margin-bottom': 'mb', 'margin-left': 'ml', 'margin-inline': 'mx', 'margin-block': 'my',
+  'gap': 'gap', 'width': 'w', 'height': 'h',
+  'border-radius': 'rounded', 'font-size': 'text', 'line-height': 'leading', 'letter-spacing': 'tracking',
+};
+
+const MARGIN_PROPERTIES = new Set<CSSProperty>([
+  'margin', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'margin-inline', 'margin-block',
+]);
+
+const NEGATIVE_ALLOWED = MARGIN_PROPERTIES;
+
+export interface ConversionResult {
+  closestClass: string;
+  matchedPx: number;
+  arbitraryClass: string;
+}
+
+function findClosest(scale: Record<string, number>, absPx: number): [string, number] {
+  let bestKey = '0';
+  let bestDiff = Infinity;
+  for (const [key, val] of Object.entries(scale)) {
+    const diff = Math.abs(val - absPx);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestKey = key;
+    }
+  }
+  return [bestKey, scale[bestKey]];
+}
+
+export function supportsNegative(prop: CSSProperty): boolean {
+  return NEGATIVE_ALLOWED.has(prop);
+}
+
+export function convert(prop: CSSProperty, px: number): ConversionResult | null {
+  const prefix = PREFIX_MAP[prop];
+  const isNeg = px < 0;
+  const absPx = Math.abs(px);
+
+  if (isNeg && !supportsNegative(prop)) return null;
+
+  const negSign = isNeg ? '-' : '';
+  const rawPxStr = isNeg ? `-${absPx}px` : `${absPx}px`;
+
+  // Border radius
+  if (prop === 'border-radius') {
+    const [key, matched] = findClosest(RADIUS_SCALE, absPx);
+    const suffix = key === '' ? '' : `-${key}`;
+    return {
+      closestClass: `rounded${suffix}`,
+      matchedPx: matched,
+      arbitraryClass: `rounded-[${rawPxStr}]`,
+    };
+  }
+
+  // Font size
+  if (prop === 'font-size') {
+    const [key, matched] = findClosest(FONT_SIZE_SCALE, absPx);
+    return {
+      closestClass: `text-${key}`,
+      matchedPx: matched,
+      arbitraryClass: `text-[${rawPxStr}]`,
+    };
+  }
+
+  // Line height
+  if (prop === 'line-height') {
+    const [key, matched] = findClosest(LINE_HEIGHT_SCALE, absPx);
+    return {
+      closestClass: `leading-${key}`,
+      matchedPx: matched,
+      arbitraryClass: `leading-[${rawPxStr}]`,
+    };
+  }
+
+  // Letter spacing
+  if (prop === 'letter-spacing') {
+    const [key, matched] = findClosest(LETTER_SPACING_SCALE, px); // use signed px for letter-spacing
+    return {
+      closestClass: `tracking-${key}`,
+      matchedPx: Math.round(matched * 100) / 100,
+      arbitraryClass: `tracking-[${rawPxStr}]`,
+    };
+  }
+
+  // Spacing (padding, margin, gap, width, height)
+  const [key, matched] = findClosest(SPACING_SCALE, absPx);
+  const separator = key === 'px' || key === '0' || key === '0.5' || key === '1' || key === '1.5' || key === '2' || key === '2.5' || key === '3' || key === '3.5' ? '-' : '-';
+  return {
+    closestClass: `${negSign}${prefix}-${key}`,
+    matchedPx: isNeg ? -matched : matched,
+    arbitraryClass: `${negSign}${prefix}-[${rawPxStr}]`,
+  };
+}
