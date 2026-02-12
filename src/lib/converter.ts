@@ -21,22 +21,23 @@ export const FONT_SIZE_SCALE: Record<string, number> = {
 
 // line-height tokens mapped to unitless values, convert via 16px base
 export const LINE_HEIGHT_SCALE: Record<string, number> = {
-  'none': 16, // 1
-  'tight': 20, // 1.25 * 16
-  'snug': 22, // 1.375 * 16
-  'normal': 24, // 1.5 * 16
-  'relaxed': 26, // 1.625 * 16
-  'loose': 32, // 2 * 16
-  '3': 12, '4': 16, '5': 20, '6': 24, '7': 28, '8': 32, '9': 36, '10': 40,
+   'none': 16, // 1
+   'tight': 20, // 1.25 * 16
+   'snug': 22, // 1.375 * 16
+   'normal': 24, // 1.5 * 16
+   'relaxed': 26, // 1.625 * 16
+   'loose': 32, // 2 * 16
+   '3': 12, '4': 16, '5': 20, '6': 24, '7': 28, '8': 32, '9': 36, '10': 40,
 };
 
+// letter-spacing tokens in em units (relative to font-size)
 export const LETTER_SPACING_SCALE: Record<string, number> = {
-  'tighter': -0.8, // -0.05em * 16
-  'tight': -0.64, // -0.025em * 16 (approx)
-  'normal': 0,
-  'wide': 0.4, // 0.025em * 16
-  'wider': 0.8, // 0.05em * 16
-  'widest': 1.6, // 0.1em * 16
+   'tighter': -0.05,
+   'tight': -0.025,
+   'normal': 0,
+   'wide': 0.025,
+   'wider': 0.05,
+   'widest': 0.1,
 };
 
 export type CSSProperty =
@@ -74,9 +75,10 @@ const MARGIN_PROPERTIES = new Set<CSSProperty>([
 const NEGATIVE_ALLOWED = MARGIN_PROPERTIES;
 
 export interface ConversionResult {
-  closestClass: string;
-  matchedPx: number;
-  arbitraryClass: string;
+   closestClass: string;
+   matchedPx: number;
+   matchedUnit?: string; // 'px' (default) or 'em'
+   arbitraryClass: string;
 }
 
 function findClosest(scale: Record<string, number>, absPx: number): [string, number] {
@@ -137,15 +139,16 @@ export function convert(prop: CSSProperty, px: number): ConversionResult | null 
     };
   }
 
-  // Letter spacing
-  if (prop === 'letter-spacing') {
-    const [key, matched] = findClosest(LETTER_SPACING_SCALE, px); // use signed px for letter-spacing
-    return {
-      closestClass: `tracking-${key}`,
-      matchedPx: Math.round(matched * 100) / 100,
-      arbitraryClass: `tracking-[${rawPxStr}]`,
-    };
-  }
+   // Letter spacing (in em units)
+   if (prop === 'letter-spacing') {
+      const [key, matchedEm] = findClosest(LETTER_SPACING_SCALE, px); // use signed px for letter-spacing
+      return {
+         closestClass: `tracking-${key}`,
+         matchedPx: matchedEm,
+         matchedUnit: 'em',
+         arbitraryClass: `tracking-[${rawPxStr}]`,
+      };
+   }
 
   // Spacing (padding, margin, gap, width, height)
   const [key, matched] = findClosest(SPACING_SCALE, absPx);
