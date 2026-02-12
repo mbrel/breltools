@@ -39,11 +39,22 @@ export function ResultPanel({ result }: ResultPanelProps) {
             </p>
           </div>
 
+          {/* Secondary (multiplier for line-height) */}
+          {result.secondaryClass && (
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Multiplier token</p>
+              <span className="font-mono text-sm text-foreground">
+                {result.secondaryClass}
+              </span>
+              <p className="mt-0.5 text-sm text-muted-foreground">
+                = {result.secondaryValue}{result.secondaryUnit}
+              </p>
+            </div>
+          )}
+
           {/* Arbitrary */}
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">EXACT
-
-          </p>
+            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">EXACT</p>
             <span className="font-mono text-sm text-foreground">
               {result.arbitraryClass}
             </span>
