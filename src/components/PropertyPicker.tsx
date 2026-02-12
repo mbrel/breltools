@@ -139,10 +139,8 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
         onClick={() => setOpen((o) => !o)}
         className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-card px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
-        <div className="flex flex-col items-start gap-0.5">
-          <span className="font-medium">{value}</span>
-          <span className="text-xs text-muted-foreground">{PROPERTY_DESCRIPTIONS[value]}</span>
-        </div>
+        <span className="font-medium">{value}</span>
+        <span className="text-xs text-muted-foreground ml-auto mr-2">{PROPERTY_DESCRIPTIONS[value]}</span>
         <ChevronDown className="h-4 w-4 opacity-50" />
       </button>
 
@@ -248,12 +246,12 @@ function ItemRow({
       data-selectable
       onClick={() => onSelect(prop)}
       className={cn(
-        'flex w-full flex-col items-start justify-center rounded-sm px-2 py-2 text-sm outline-none',
+        'flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-sm outline-none',
         isHighlighted && 'bg-accent text-accent-foreground',
         isSelected && !isHighlighted && 'font-medium',
       )}
     >
-      <span className="font-medium">{prop}</span>
+      <span>{prop}</span>
       <span className={cn('text-xs', isHighlighted ? 'text-accent-foreground/70' : 'text-muted-foreground')}>
         {PROPERTY_DESCRIPTIONS[prop]}
       </span>
