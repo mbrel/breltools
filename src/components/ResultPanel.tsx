@@ -60,17 +60,19 @@ export function ResultPanel({ result }: ResultPanelProps) {
               title={copied ? 'Copied' : 'Copy'}
               aria-label={copied ? 'Copied' : 'Copy'}
             >
-              {copied ? (
-                <Check className="h-4 w-4 text-success" />
-              ) : (
-                <Copy className="h-4 w-4" />
-              )}
+              <div className="flex items-center gap-1">
+                {copied ? (
+                  <Check className="h-4 w-4" />
+                ) : (
+                  <Copy className="h-4 w-4" />
+                )}
+                {copied && (
+                  <span className="text-xs font-medium">
+                    Copied
+                  </span>
+                )}
+              </div>
             </button>
-            {copied && (
-              <span className="absolute right-10 top-3.5 text-xs font-medium text-success">
-                Copied
-              </span>
-            )}
           </div>
         </div>
       )}
