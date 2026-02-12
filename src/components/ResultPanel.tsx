@@ -67,21 +67,19 @@ export function ResultPanel({ result }: ResultPanelProps) {
             </pre>
             <button
             onClick={handleCopy}
-            className="absolute right-3 top-3 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="absolute right-3 top-3 flex items-center gap-1.5 rounded-md px-1.5 py-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             title={copied ? 'Copied' : 'Copy'}
             aria-label={copied ? 'Copied' : 'Copy'}>
 
-              {copied ?
-            <Check className="h-4 w-4 text-success" /> :
-
-            <Copy className="h-4 w-4" />
-            }
+              {copied ? (
+                <>
+                  <Check className="h-4 w-4" />
+                  <span className="text-xs font-medium">Copied</span>
+                </>
+              ) : (
+                <Copy className="h-4 w-4" />
+              )}
             </button>
-            {copied &&
-          <span className="absolute right-10 top-3.5 text-xs font-medium text-success">
-                Copied
-              </span>
-          }
           </div>
         </div>
       }
