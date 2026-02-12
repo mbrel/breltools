@@ -29,15 +29,15 @@ export function ResultPanel({ result }: ResultPanelProps) {
         </div> :
 
       <div className="space-y-4 rounded-xl border bg-card p-5">
-          {/* Closest match */}
-          <div>
-            <span className="font-mono text-lg font-semibold text-foreground">
-              {result.closestClass}
-            </span>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              = {result.matchedPx}px
-            </p>
-          </div>
+           {/* Closest match */}
+           <div>
+             <span className="font-mono text-lg font-semibold text-foreground">
+               {result.closestClass}
+             </span>
+             <p className="mt-0.5 text-sm text-muted-foreground">
+               = {result.matchedPx}{result.matchedUnit || 'px'}
+             </p>
+           </div>
 
           {/* Secondary (multiplier for line-height) */}
           {result.secondaryClass && (
