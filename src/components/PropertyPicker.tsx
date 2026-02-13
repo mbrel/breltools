@@ -134,9 +134,9 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
         className="flex h-auto w-full items-center justify-between bg-transparent rounded-none px-4 py-3 text-base text-foreground outline-none transition-colors"
         style={{ border: '1px solid hsl(var(--foreground) / 0.1)' }}
       >
-        <span>{value}</span>
+        <span className="text-base">{value}</span>
         <div className="flex items-center gap-2 ml-auto">
-          <span className="text-xs text-foreground/65">{activeCategory === 'All' ? 'all' : activeCategory.toLowerCase()}</span>
+          <span className="text-sm text-foreground/65">{activeCategory === 'All' ? 'all' : activeCategory.toLowerCase()}</span>
           <CaretDown size={14} className="text-foreground/65" />
         </div>
       </button>
@@ -159,7 +159,7 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
                 setHighlightIndex(-1);
               }}
               placeholder="Search properties…"
-              className="flex h-10 w-full bg-transparent py-2 text-sm outline-none placeholder:text-foreground/30"
+              className="flex h-10 w-full bg-transparent py-2 text-base outline-none placeholder:text-foreground/30"
             />
           </div>
 
@@ -174,7 +174,7 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
                   setHighlightIndex(-1);
                 }}
                 className={cn(
-                  'px-2.5 py-0.5 text-xs font-medium transition-colors',
+                  'px-2.5 py-0.5 text-sm font-medium transition-colors',
                   activeCategory === cat
                     ? 'bg-foreground text-background'
                     : 'bg-transparent text-foreground/65 hover:text-foreground',
@@ -204,7 +204,7 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
             ) : (
               groupedItems?.map((group) => (
                 <div key={group.category}>
-                  <div className="px-2 py-1.5 text-xs font-medium uppercase tracking-widest text-foreground/65">
+                  <div className="px-2 py-1.5 text-[13px] font-medium uppercase tracking-widest text-foreground/65">
                     {group.category}
                   </div>
                   {group.items.map((prop) => {
@@ -246,13 +246,13 @@ function ItemRow({
       data-selectable
       onClick={() => onSelect(prop)}
       className={cn(
-        'flex w-full items-center justify-between px-2 py-1.5 text-sm outline-none transition-colors',
+        'flex w-full items-center justify-between px-2 py-1.5 text-base outline-none transition-colors',
         isHighlighted && 'bg-accent text-accent-foreground',
         isSelected && !isHighlighted && 'font-medium',
       )}
     >
       <span>{prop}</span>
-      <span className={cn('text-xs', isHighlighted ? 'text-accent-foreground/70' : 'text-foreground/65')}>
+      <span className={cn('text-sm', isHighlighted ? 'text-accent-foreground/70' : 'text-foreground/65')}>
         {PROPERTY_DESCRIPTIONS[prop]}
       </span>
     </button>
