@@ -40,7 +40,6 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  // Filter logic
   const filteredItems = useMemo(() => {
     let items: CSSProperty[] =
       activeCategory === 'All' ? [...CSS_PROPERTIES] : [...CATEGORY_MAP[activeCategory]];
@@ -53,7 +52,6 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
 
   const isFiltered = search !== '' || activeCategory !== 'All';
 
-  // Grouped items for unfiltered view
   const groupedItems = useMemo(() => {
     if (isFiltered) return null;
     const groups: { category: Exclude<Category, 'All'>; items: CSSProperty[] }[] = [];
@@ -63,7 +61,6 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
     return groups;
   }, [isFiltered]);
 
-  // Flat list for keyboard nav
   const flatList = useMemo(() => {
     if (isFiltered) return filteredItems;
     const flat: CSSProperty[] = [];
@@ -73,7 +70,6 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
     return flat;
   }, [isFiltered, filteredItems, groupedItems]);
 
-  // Close on outside click
   useEffect(() => {
     if (!open) return;
     const handler = (e: MouseEvent) => {
@@ -85,7 +81,6 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
     return () => document.removeEventListener('mousedown', handler);
   }, [open]);
 
-  // Focus input on open
   useEffect(() => {
     if (open) {
       setSearch('');
@@ -95,7 +90,6 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
     }
   }, [open]);
 
-  // Scroll highlighted item into view
   useEffect(() => {
     if (highlightIndex < 0 || !listRef.current) return;
     const items = listRef.current.querySelectorAll('[data-selectable]');
@@ -137,19 +131,25 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-card px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="flex h-auto w-full items-center justify-between bg-transparent rounded-none px-4 py-3 text-base text-foreground outline-none transition-colors"
+        style={{ border: '1px solid hsl(var(--foreground) / 0.1)' }}
       >
-        <span className="font-medium">{value}</span>
-        <span className="text-xs text-muted-foreground ml-auto mr-2">{PROPERTY_DESCRIPTIONS[value]}</span>
-        <ChevronDown className="h-4 w-4 opacity-50" />
+        <span>{value}</span>
+        <div className="flex items-center gap-2 ml-auto">
+          <span className="text-xs text-foreground/65">{activeCategory === 'All' ? 'all' : activeCategory.toLowerCase()}</span>
+          <ChevronDown className="h-3.5 w-3.5 text-foreground/65" />
+        </div>
       </button>
 
       {/* Dropdown */}
       {open && (
-        <div className="absolute left-0 z-50 mt-1 w-full rounded-xl border bg-popover shadow-md animate-in fade-in-0 zoom-in-95">
+        <div
+          className="absolute left-0 z-50 mt-1 w-full bg-popover shadow-sm animate-in fade-in-0 zoom-in-95"
+          style={{ border: '1px solid hsl(var(--foreground) / 0.1)' }}
+        >
           {/* Search */}
-          <div className="flex items-center border-b px-3">
-            <Search className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
+          <div className="flex items-center px-3" style={{ borderBottom: '1px solid hsl(var(--foreground) / 0.1)' }}>
+            <Search className="mr-2 h-3.5 w-3.5 shrink-0 text-foreground/65" />
             <input
               ref={inputRef}
               type="text"
@@ -159,12 +159,12 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
                 setHighlightIndex(-1);
               }}
               placeholder="Search properties…"
-              className="flex h-10 w-full bg-transparent py-2 text-sm outline-none placeholder:text-muted-foreground"
+              className="flex h-10 w-full bg-transparent py-2 text-sm outline-none placeholder:text-foreground/30"
             />
           </div>
 
           {/* Category chips */}
-          <div className="flex flex-wrap gap-1.5 border-b px-3 py-2">
+          <div className="flex flex-wrap gap-1.5 px-3 py-2" style={{ borderBottom: '1px solid hsl(var(--foreground) / 0.1)' }}>
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
@@ -174,10 +174,10 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
                   setHighlightIndex(-1);
                 }}
                 className={cn(
-                  'rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors',
+                  'px-2.5 py-0.5 text-xs font-medium transition-colors',
                   activeCategory === cat
                     ? 'bg-foreground text-background'
-                    : 'bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+                    : 'bg-transparent text-foreground/65 hover:text-foreground',
                 )}
               >
                 {cat}
@@ -188,7 +188,7 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
           {/* List */}
           <div ref={listRef} className="max-h-[260px] overflow-y-auto p-1">
             {flatList.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">
+              <p className="py-6 text-center text-sm text-foreground/65">
                 No properties found.
               </p>
             ) : isFiltered ? (
@@ -204,7 +204,7 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
             ) : (
               groupedItems?.map((group) => (
                 <div key={group.category}>
-                  <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
+                  <div className="px-2 py-1.5 text-xs font-medium uppercase tracking-widest text-foreground/65">
                     {group.category}
                   </div>
                   {group.items.map((prop) => {
@@ -246,13 +246,13 @@ function ItemRow({
       data-selectable
       onClick={() => onSelect(prop)}
       className={cn(
-        'flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-sm outline-none',
+        'flex w-full items-center justify-between px-2 py-1.5 text-sm outline-none transition-colors',
         isHighlighted && 'bg-accent text-accent-foreground',
         isSelected && !isHighlighted && 'font-medium',
       )}
     >
       <span>{prop}</span>
-      <span className={cn('text-xs', isHighlighted ? 'text-accent-foreground/70' : 'text-muted-foreground')}>
+      <span className={cn('text-xs', isHighlighted ? 'text-accent-foreground/70' : 'text-foreground/65')}>
         {PROPERTY_DESCRIPTIONS[prop]}
       </span>
     </button>
