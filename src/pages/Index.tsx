@@ -52,7 +52,7 @@ const Index = () => {
                   onChange={handleValueChange}
                   placeholder="e.g. 48"
                   autoComplete="off"
-                  className="block w-32 bg-transparent rounded-none px-4 py-3 text-4xl font-sans text-foreground placeholder:text-foreground/30 outline-none transition-colors"
+                  className="block w-36 bg-transparent rounded-none px-4 py-3 text-4xl font-sans text-foreground placeholder:text-foreground/30 outline-none transition-colors"
                   style={{ border: "1px solid hsl(var(--foreground) / 0.1)" }}
                   onFocus={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.4)")}
                   onBlur={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.1)")}
