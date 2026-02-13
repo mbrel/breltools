@@ -25,7 +25,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <main className="flex-1">
-        <div className="mx-auto max-w-[1200px] px-6 md:px-32 py-16 sm:py-24">
+        <div className="mx-auto max-w-[1200px] px-8 md:px-28 py-16 sm:py-24">
           {/* Hero */}
           <header className="mb-16 sm:mb-28">
             <h1 className="font-display text-5xl sm:text-[56px] font-semibold leading-[1.1] tracking-tight text-foreground">
