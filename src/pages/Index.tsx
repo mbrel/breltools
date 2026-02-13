@@ -84,7 +84,7 @@ const Index = () => {
       <footer>
         <div className="mx-auto max-w-[1200px] px-6 md:px-24">
           <div style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
-          <div className="flex items-center justify-between py-16">
+          <div className="flex items-center justify-between py-24">
             <a href="https://martinaperez.com" target="_blank" rel="noopener noreferrer">
               <img src={logoSvg} alt="Martina Perez" className="h-3 hover:opacity-60 transition-opacity" />
             </a>
