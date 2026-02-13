@@ -42,7 +42,7 @@ const Index = () => {
           {/* Two-column tool */}
           <div className="flex flex-col md:flex-row md:gap-0">
             {/* Left column: inputs — 58% */}
-            <div className="md:w-[38%] space-y-9 md:pr-32">
+            <div className="md:w-[38%] space-y-9 md:pr-40">
               <div className="space-y-2 w-fit">
                 <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">PX Value</label>
                 <input
@@ -73,7 +73,7 @@ const Index = () => {
             <div className="hidden md:block" style={{ borderLeft: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
 
             {/* Right column: results — 42% */}
-            <div className="md:w-[42%] md:pl-32 mt-12 md:mt-0">
+            <div className="md:w-[42%] md:pl-40 mt-12 md:mt-0">
               <ResultPanel result={result} />
             </div>
           </div>
