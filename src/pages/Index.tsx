@@ -3,6 +3,7 @@ import { CSSProperty, convert, supportsNegative } from "@/lib/converter";
 import { ResultPanel } from "@/components/ResultPanel";
 import { PropertyPicker } from "@/components/PropertyPicker";
 import { LinkedinLogo } from "@phosphor-icons/react";
+import { NavLink } from "@/components/NavLink";
 import logoSvg from "@/assets/logo.svg";
 
 const Index = () => {
@@ -35,6 +36,22 @@ const Index = () => {
               to Tailwind
             </h1>
             <p className="mt-4 text-base text-foreground/65">A converter for designers working close with code.</p>
+            <nav className="mt-6 flex gap-4">
+              <NavLink
+                to="/"
+                className="text-sm text-foreground/65 hover:text-foreground transition-colors"
+                activeClassName="text-foreground"
+              >
+                PX → Tailwind
+              </NavLink>
+              <NavLink
+                to="/color-generator"
+                className="text-sm text-foreground/65 hover:text-foreground transition-colors"
+                activeClassName="text-foreground"
+              >
+                Color Generator
+              </NavLink>
+            </nav>
           </header>
 
           {/* Divider */}
