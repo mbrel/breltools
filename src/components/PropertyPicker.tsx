@@ -43,7 +43,10 @@ interface PropertyPickerProps {
   onValueChange: (v: CSSProperty) => void;
 }
 
-export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
+import React from "react";
+
+export const PropertyPicker = React.forwardRef<HTMLButtonElement, PropertyPickerProps>(
+  function PropertyPicker({ value, onValueChange }, forwardedRef) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<Category>("All");
@@ -130,7 +133,11 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
     <div className="relative">
       {/* Trigger */}
       <button
-        ref={triggerRef}
+        ref={(node) => {
+          (triggerRef as React.MutableRefObject<HTMLButtonElement | null>).current = node;
+          if (typeof forwardedRef === "function") forwardedRef(node);
+          else if (forwardedRef) (forwardedRef as React.MutableRefObject<HTMLButtonElement | null>).current = node;
+        }}
         type="button"
         onClick={() => setOpen((o) => !o)}
         className="flex h-auto w-64 items-center justify-between bg-transparent rounded-[2px] px-4 py-3 text-base text-foreground outline-none transition-colors"
@@ -253,7 +260,7 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
       )}
     </div>
   );
-}
+});
 
 function ItemRow({
   prop,
