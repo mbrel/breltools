@@ -44,7 +44,9 @@ const Index = () => {
             {/* Left column: inputs — 58% */}
             <div className="md:w-[58%] space-y-9 md:pr-24">
               <div className="space-y-2">
-                <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">PX Value</label>
+                <label className="w-fit text-sm font-medium uppercase tracking-widest text-foreground/65">
+                  PX Value
+                </label>
                 <input
                   type="text"
                   inputMode="decimal"
