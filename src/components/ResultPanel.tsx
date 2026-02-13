@@ -1,6 +1,6 @@
-import { useState, useCallback } from 'react';
-import { Check, Copy } from '@phosphor-icons/react';
-import type { ConversionResult } from '@/lib/converter';
+import { useState, useCallback } from "react";
+import { Check, Copy } from "@phosphor-icons/react";
+import type { ConversionResult } from "@/lib/converter";
 
 interface ResultPanelProps {
   result: ConversionResult | null;
@@ -9,7 +9,7 @@ interface ResultPanelProps {
 export function ResultPanel({ result }: ResultPanelProps) {
   const [copied, setCopied] = useState(false);
 
-  const codeString = result ? `className="${result.closestClass}"` : '';
+  const codeString = result ? `className="${result.closestClass}"` : "";
 
   const handleCopy = useCallback(() => {
     if (!codeString) return;
@@ -22,7 +22,7 @@ export function ResultPanel({ result }: ResultPanelProps) {
   if (!result) {
     return (
       <div className="flex items-start pt-2">
-        <p className="text-sm text-foreground/65">Enter a value to see results.</p>
+        <p className="text-lg text-foreground/65">Enter a value to see results.</p>
       </div>
     );
   }
@@ -31,11 +31,10 @@ export function ResultPanel({ result }: ResultPanelProps) {
     <div className="space-y-6">
       {/* Main result */}
       <div>
-        <span className="font-display text-4xl text-foreground">
-          {result.closestClass}
-        </span>
+        <span className="font-display text-4xl text-foreground">{result.closestClass}</span>
         <p className="mt-1 text-sm text-foreground/65">
-          = {result.matchedPx}{result.matchedUnit || 'px'}
+          = {result.matchedPx}
+          {result.matchedUnit || "px"}
         </p>
       </div>
 
@@ -43,11 +42,10 @@ export function ResultPanel({ result }: ResultPanelProps) {
       {result.secondaryClass && (
         <div>
           <p className="text-sm font-medium uppercase tracking-widest text-foreground/65 mb-1">Multiplier token</p>
-          <span className="font-mono text-sm text-foreground">
-            {result.secondaryClass}
-          </span>
+          <span className="font-mono text-sm text-foreground">{result.secondaryClass}</span>
           <p className="mt-0.5 text-sm text-foreground/65">
-            = {result.secondaryValue}{result.secondaryUnit}
+            = {result.secondaryValue}
+            {result.secondaryUnit}
           </p>
         </div>
       )}
@@ -55,27 +53,21 @@ export function ResultPanel({ result }: ResultPanelProps) {
       {/* Exact / arbitrary */}
       <div>
         <p className="text-sm font-medium uppercase tracking-widest text-foreground/65 mb-1">Exact</p>
-        <span className="font-mono text-sm text-foreground">
-          {result.arbitraryClass}
-        </span>
+        <span className="font-mono text-sm text-foreground">{result.arbitraryClass}</span>
       </div>
 
       {/* Code block */}
       <div>
-        <div className="pt-6" style={{ borderTop: '0.5px solid hsl(var(--foreground) / 0.1)' }}>
+        <div className="pt-6" style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }}>
           <div className="flex items-center justify-between">
             <code className="font-mono text-lg text-foreground">{codeString}</code>
             <button
               onClick={handleCopy}
               className="text-foreground/75 hover:text-foreground transition-colors ml-4 flex-shrink-0"
-              title={copied ? 'Copied' : 'Copy'}
-              aria-label={copied ? 'Copied' : 'Copy'}
+              title={copied ? "Copied" : "Copy"}
+              aria-label={copied ? "Copied" : "Copy"}
             >
-              {copied ? (
-                <Check size={18} />
-              ) : (
-                <Copy size={18} />
-              )}
+              {copied ? <Check size={18} /> : <Copy size={18} />}
             </button>
           </div>
         </div>
