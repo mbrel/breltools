@@ -59,7 +59,7 @@ export function ResultPanel({ result }: ResultPanelProps) {
       {/* Code block */}
       <div>
         <div className="pt-6" style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }}>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-start">
             <code className="font-mono text-lg text-foreground">{codeString}</code>
             <button
               onClick={handleCopy}
