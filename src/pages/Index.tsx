@@ -52,7 +52,7 @@ const Index = () => {
                   onChange={handleValueChange}
                   placeholder="e.g. 48"
                   autoComplete="off"
-                  className="block w-full bg-transparent rounded-none px-4 py-3 text-4xl font-sans text-foreground placeholder:text-foreground/30 outline-none transition-colors"
+                  className="block w-fit bg-transparent rounded-none px-4 py-3 text-4xl font-sans text-foreground placeholder:text-foreground/30 outline-none transition-colors"
                   style={{ border: "1px solid hsl(var(--foreground) / 0.1)" }}
                   onFocus={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.4)")}
                   onBlur={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.1)")}
@@ -84,7 +84,7 @@ const Index = () => {
       <footer>
         <div className="mx-auto max-w-[1200px] px-6 md:px-24">
           <div style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
-          <div className="flex items-center justify-between py-14">
+          <div className="flex items-center justify-between py-16">
             <a href="https://martinaperez.com" target="_blank" rel="noopener noreferrer">
               <img src={logoSvg} alt="Martina Perez" className="h-3 hover:opacity-60 transition-opacity" />
             </a>
