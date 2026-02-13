@@ -26,7 +26,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <main className="flex-1">
-        <div className="mx-auto max-w-[1200px] px-6 md:px-32 py-16 sm:py-24">
+        <div className="mx-auto max-w-[1200px] px-6 md:px-12 lg:px-32 py-16 sm:py-24">
           {/* Hero */}
           <header className="mb-16 sm:mb-28">
             <h1 className="font-display text-5xl sm:text-[56px] font-semibold leading-[1.1] tracking-tight text-foreground">
@@ -41,9 +41,9 @@ const Index = () => {
           <div className="mb-16 sm:mb-24" style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
 
           {/* Two-column tool */}
-          <div className="flex flex-col md:flex-row md:gap-0">
+          <div className="flex flex-col md:flex-row md:gap-12 lg:gap-0">
             {/* Left column: inputs — 58% */}
-            <div className="md:w-fit space-y-9 md:pr-40">
+            <div className="md:w-1/2 space-y-9 md:pr-0 lg:pr-16">
               <div className="space-y-2 w-fit">
                 <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">PX Value</label>
                 <input
@@ -80,7 +80,7 @@ const Index = () => {
             <div className="hidden md:block" style={{ borderLeft: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
 
             {/* Right column: results — 42% */}
-            <div className="md:w-[42%] md:pl-40 mt-12 md:mt-0">
+            <div className="md:w-1/2 md:pl-0 lg:pl-16 mt-12 md:mt-0">
               <ResultPanel result={result} />
             </div>
           </div>
@@ -89,7 +89,7 @@ const Index = () => {
 
       {/* Footer */}
       <footer>
-        <div className="mx-auto max-w-[1200px] px-6 md:px-24">
+        <div className="mx-auto max-w-[1200px] px-6 md:px-12 lg:px-24">
           <div style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
           <div className="flex items-center justify-between py-16">
             <a href="https://martinaperez.com" target="_blank" rel="noopener noreferrer">
