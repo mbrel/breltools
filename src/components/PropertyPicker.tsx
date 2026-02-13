@@ -154,7 +154,7 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
           {/* Panel */}
           <div
             ref={panelRef}
-            className="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg bg-popover rounded-[2px] shadow-sm zoom-in-100 animate-in fade-in duration-200
+            className="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2  w-[calc(100%-2rem)] max-w-lg bg-popover rounded-[2px] shadow-sm zoom-in-100 animate-in fade-in duration-200
 "
             style={{
               border: "1px solid hsl(var(--foreground) / 0.1)",
