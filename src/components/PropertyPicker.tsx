@@ -133,7 +133,7 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
         ref={triggerRef}
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex h-auto w-fit items-center justify-between bg-transparent rounded-[2px] px-4 py-3 text-base text-foreground outline-none transition-colors"
+        className="flex h-auto w-64 items-center justify-between bg-transparent rounded-[2px] px-4 py-3 text-base text-foreground outline-none transition-colors"
         style={{ border: "1px solid hsl(var(--foreground) / 0.1)" }}
       >
         <span className="text-base">{value}</span>
