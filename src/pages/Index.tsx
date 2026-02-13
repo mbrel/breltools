@@ -27,7 +27,7 @@ const Index = () => {
       <main className="flex-1">
         <div className="mx-auto max-w-[1200px] px-6 md:px-24 py-16 sm:py-24">
           {/* Hero */}
-          <header className="mb-24 sm:mb-40">
+          <header className="mb-16 sm:mb-28">
             <h1 className="font-display text-5xl sm:text-[56px] font-semibold leading-[1.1] tracking-tight text-foreground">
               Convert px
               <br />
