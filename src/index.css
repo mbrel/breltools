@@ -88,3 +88,18 @@
     font-family: 'Space Mono', monospace;
   }
 }
+
+/* Minimal editorial scrollbar */
+.scrollbar-editorial::-webkit-scrollbar {
+  width: 1px;
+}
+.scrollbar-editorial::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-editorial::-webkit-scrollbar-thumb {
+  background: rgba(30, 29, 29, 0.1);
+}
+.scrollbar-editorial {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(30, 29, 29, 0.1) transparent;
+}
