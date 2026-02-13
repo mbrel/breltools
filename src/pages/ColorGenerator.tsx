@@ -9,8 +9,7 @@ import {
   type Palette,
   generatePalette,
   getPaletteColors,
-  checkPrimaryContrast,
-  checkBannerContrast,
+  checkAllContrast,
   MOODS,
   MOOD_RADIUS,
   COLOR_DIRECTIONS,
@@ -35,7 +34,7 @@ const ColorGenerator = () => {
     setTimeout(() => setCopiedIdx(null), 600);
   }, []);
 
-  const passesAA = checkPrimaryContrast(palette) && checkBannerContrast(palette);
+  const passesAA = checkAllContrast(palette);
   const paletteColors = getPaletteColors(palette);
   const radius = MOOD_RADIUS[activeMood];
   const radiusPx = `${radius}px`;
@@ -151,9 +150,13 @@ const ColorGenerator = () => {
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">Preview</label>
-                  {passesAA && (
+                  {passesAA ? (
                     <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-[2px] bg-foreground text-background">
                       AA
+                    </span>
+                  ) : (
+                    <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-[2px] text-foreground/50" style={{ border: "1px solid hsl(var(--foreground) / 0.1)" }}>
+                      Not AA
                     </span>
                   )}
                 </div>
@@ -177,6 +180,7 @@ const ColorGenerator = () => {
                     "--cg-banner-bg": palette.bannerBg,
                     "--cg-banner-border": palette.bannerBorder,
                     "--cg-text-on-primary": palette.textOnPrimary,
+                    "--cg-text-on-secondary": palette.textOnSecondary,
                     "--cg-text-on-banner": palette.textOnBanner,
                   } as React.CSSProperties}
                 >
@@ -207,7 +211,7 @@ const ColorGenerator = () => {
                       className="block px-5 text-sm font-medium transition-colors"
                       style={{
                         backgroundColor: "var(--cg-secondary)",
-                        color: "var(--cg-text-on-banner)",
+                        color: "var(--cg-text-on-secondary)",
                         borderRadius: radiusPx,
                         height: "44px",
                       }}
