@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { CSSProperty, convert, supportsNegative } from "@/lib/converter";
 import { ResultPanel } from "@/components/ResultPanel";
 import { PropertyPicker } from "@/components/PropertyPicker";
@@ -8,6 +8,7 @@ import logoSvg from "@/assets/logo.svg";
 const Index = () => {
   const [property, setProperty] = useState<CSSProperty>("padding");
   const [rawValue, setRawValue] = useState("");
+  const pickerRef = useRef<HTMLButtonElement>(null);
 
   const pxValue = rawValue === "" || rawValue === "-" ? null : parseFloat(rawValue);
   const isValid = pxValue !== null && !isNaN(pxValue);
@@ -54,6 +55,12 @@ const Index = () => {
                   autoComplete="off"
                   className="block w-40 bg-transparent rounded-none px-4 py-3 text-4xl font-sans text-foreground placeholder:text-foreground/30 outline-none transition-colors"
                   style={{ border: "1px solid hsl(var(--foreground) / 0.1)" }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      pickerRef.current?.click();
+                    }
+                  }}
                   onFocus={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.4)")}
                   onBlur={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.1)")}
                 />
@@ -61,7 +68,7 @@ const Index = () => {
 
               <div className="space-y-2 w-fit">
                 <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">Property</label>
-                <PropertyPicker value={property} onValueChange={(v) => setProperty(v)} />
+                <PropertyPicker ref={pickerRef} value={property} onValueChange={(v) => setProperty(v)} />
               </div>
 
               {isNegativeError && (
