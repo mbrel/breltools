@@ -15,74 +15,71 @@ export function ResultPanel({ result }: ResultPanelProps) {
     if (!codeString) return;
     navigator.clipboard.writeText(codeString).then(() => {
       setCopied(true);
-      setTimeout(() => setCopied(false), 1200);
+      setTimeout(() => setCopied(false), 600);
     });
   }, [codeString]);
 
+  if (!result) {
+    return (
+      <div className="flex items-start pt-2">
+        <p className="text-sm text-foreground/65">Enter a value to see results.</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-1">
-      <h2 className="text-sm font-medium text-foreground">Result</h2>
+    <div className="space-y-6">
+      {/* Main result */}
+      <div>
+        <span className="font-display text-4xl text-foreground">
+          {result.closestClass}
+        </span>
+        <p className="mt-1 text-sm text-foreground/65">
+          = {result.matchedPx}{result.matchedUnit || 'px'}
+        </p>
+      </div>
 
-      {!result ?
-      <div className="flex items-center justify-center rounded-xl border bg-card px-6 py-16">
-          <p className="text-sm text-muted-foreground">Enter a value to see results.</p>
-        </div> :
+      {/* Secondary (multiplier for line-height) */}
+      {result.secondaryClass && (
+        <div>
+          <p className="text-sm font-medium uppercase tracking-widest text-foreground/65 mb-1">Multiplier token</p>
+          <span className="font-mono text-sm text-foreground">
+            {result.secondaryClass}
+          </span>
+          <p className="mt-0.5 text-sm text-foreground/65">
+            = {result.secondaryValue}{result.secondaryUnit}
+          </p>
+        </div>
+      )}
 
-      <div className="space-y-4 rounded-xl border bg-card p-5">
-           {/* Closest match */}
-           <div>
-             <span className="font-mono text-lg font-semibold text-foreground">
-               {result.closestClass}
-             </span>
-             <p className="mt-0.5 text-sm text-muted-foreground">
-               = {result.matchedPx}{result.matchedUnit || 'px'}
-             </p>
-           </div>
+      {/* Exact / arbitrary */}
+      <div>
+        <p className="text-sm font-medium uppercase tracking-widest text-foreground/65 mb-1">Exact</p>
+        <span className="font-mono text-sm text-foreground">
+          {result.arbitraryClass}
+        </span>
+      </div>
 
-          {/* Secondary (multiplier for line-height) */}
-          {result.secondaryClass && (
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Multiplier token</p>
-              <span className="font-mono text-sm text-foreground">
-                {result.secondaryClass}
-              </span>
-              <p className="mt-0.5 text-sm text-muted-foreground">
-                = {result.secondaryValue}{result.secondaryUnit}
-              </p>
-            </div>
-          )}
-
-          {/* Arbitrary */}
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">EXACT</p>
-            <span className="font-mono text-sm text-foreground">
-              {result.arbitraryClass}
-            </span>
-          </div>
-
-          {/* Code block */}
-          <div className="relative rounded-lg border border-code-border bg-code-bg p-4">
-            <pre className="overflow-x-auto text-sm">
-              <code className="font-mono text-foreground">{codeString}</code>
-            </pre>
+      {/* Code block */}
+      <div>
+        <div className="pt-6" style={{ borderTop: '0.5px solid hsl(var(--foreground) / 0.1)' }}>
+          <div className="flex items-center justify-between">
+            <code className="font-mono text-lg text-foreground">{codeString}</code>
             <button
-            onClick={handleCopy}
-            className="absolute right-3 top-3 flex items-center gap-1.5 rounded-md px-1.5 py-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            title={copied ? 'Copied' : 'Copy'}
-            aria-label={copied ? 'Copied' : 'Copy'}>
-
+              onClick={handleCopy}
+              className="text-foreground/75 hover:text-foreground transition-colors ml-4 flex-shrink-0"
+              title={copied ? 'Copied' : 'Copy'}
+              aria-label={copied ? 'Copied' : 'Copy'}
+            >
               {copied ? (
-                <>
-                  <Check className="h-4 w-4" />
-                  <span className="text-xs font-medium">Copied</span>
-                </>
+                <Check className="h-[18px] w-[18px]" />
               ) : (
-                <Copy className="h-4 w-4" />
+                <Copy className="h-[18px] w-[18px]" />
               )}
             </button>
           </div>
         </div>
-      }
-    </div>);
-
+      </div>
+    </div>
+  );
 }
