@@ -25,7 +25,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <main className="flex-1">
-        <div className="mx-auto max-w-[1200px] px-6 md:px-24 py-16 sm:py-24">
+        <div className="mx-auto max-w-[1200px] px-6 md:px-32 py-16 sm:py-24">
           {/* Hero */}
           <header className="mb-16 sm:mb-28">
             <h1 className="font-display text-5xl sm:text-[56px] font-semibold leading-[1.1] tracking-tight text-foreground">
@@ -42,7 +42,7 @@ const Index = () => {
           {/* Two-column tool */}
           <div className="flex flex-col md:flex-row md:gap-0">
             {/* Left column: inputs — 58% */}
-            <div className="md:w-fit space-y-9 md:pr-40">
+            <div className="md:w-[38%] space-y-9 md:pr-16">
               <div className="space-y-2 w-fit">
                 <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">PX Value</label>
                 <input
@@ -73,7 +73,7 @@ const Index = () => {
             <div className="hidden md:block" style={{ borderLeft: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
 
             {/* Right column: results — 42% */}
-            <div className="md:w-[42%] md:pl-40 mt-12 md:mt-0">
+            <div className="md:w-[42%] md:pl-24 mt-12 md:mt-0">
               <ResultPanel result={result} />
             </div>
           </div>
