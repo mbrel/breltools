@@ -44,9 +44,9 @@ interface MoodBaseline {
 
 const MOOD_BASELINES: Record<Mood, MoodBaseline> = {
   Calm:    { s: 45, l: 50, hoverDelta: -4, pressedDelta: -8 },
-  Bold:    { s: 80, l: 45, hoverDelta: -6, pressedDelta: -12 },
-  Playful: { s: 75, l: 55, hoverDelta: -6, pressedDelta: -10 },
-  Serious: { s: 35, l: 40, hoverDelta: -4, pressedDelta: -8 },
+  Bold:    { s: 88, l: 42, hoverDelta: -8, pressedDelta: -14 },
+  Playful: { s: 85, l: 60, hoverDelta: -8, pressedDelta: -12 },
+  Serious: { s: 30, l: 38, hoverDelta: -4, pressedDelta: -8 },
 };
 
 export const MOOD_RADIUS: Record<Mood, number> = {
@@ -143,23 +143,28 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
   let hoverDelta = baseline.hoverDelta;
   let pressedDelta = baseline.pressedDelta;
 
-  // ─── COTY 2026 Refinement Layer ───
+  // ─── COTY 2026 Conditional Refinement Layer ───
 
   if (!isNeutral) {
-    S = S * 0.92;
-    S = clamp(S, 30, 80);
+    if (mood === "Calm") S = S * 0.92;
+    else if (mood === "Serious") S = S * 0.95;
+    else if (mood === "Playful") S = clamp(S * 1.05, 30, 85);
+    // Bold: no saturation reduction
+    S = clamp(S, 30, 85);
   } else {
     S = clamp(S, 5, 12);
   }
 
-  L = clamp(L, 38, 58);
+  L = clamp(L, 38, 60);
 
-  hoverDelta = clamp(hoverDelta, -8, -4);
-  pressedDelta = clamp(pressedDelta, -14, -8);
-
+  // State differentiation by mood
   if (mood === "Calm" || mood === "Serious") {
-    hoverDelta = Math.max(hoverDelta, -5);
-    pressedDelta = Math.max(pressedDelta, -10);
+    hoverDelta = clamp(hoverDelta, -6, -4);
+    pressedDelta = clamp(pressedDelta, -10, -8);
+  } else {
+    // Bold / Playful: stronger shifts
+    hoverDelta = clamp(hoverDelta, -12, -8);
+    pressedDelta = clamp(pressedDelta, -14, -12);
   }
 
   // ─── Derived Colors ───
@@ -173,21 +178,46 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
   const secondaryHex = hslToHex(H, secondaryS, secondaryL);
   const secondaryHoverHex = hslToHex(H, secondaryS, secondaryL - 4);
 
-  const tertiaryS = S * 0.32;
-  const tertiaryL = clamp(L + 37, 75, 95);
+  // ─── Tertiary & Banner (mood-aware) ───
+
+  let tertiaryS: number, tertiaryL: number;
+  let bannerBgS: number, bannerBgL: number;
+  let bannerBorderS: number, bannerBorderL: number;
+
+  if (mood === "Bold") {
+    tertiaryS = S * 0.40;
+    tertiaryL = clamp(L + 29, 65, 90);
+    bannerBgS = S * 0.32;
+    bannerBgL = clamp(L + 33, 72, 92);
+    bannerBorderS = S * 0.38;
+    bannerBorderL = clamp(L + 21, 58, 80);
+  } else if (mood === "Playful") {
+    tertiaryS = S * 0.45;
+    tertiaryL = clamp(L + 27, 65, 90);
+    bannerBgS = S * 0.35;
+    bannerBgL = clamp(L + 31, 72, 92);
+    bannerBorderS = S * 0.38;
+    bannerBorderL = clamp(L + 21, 58, 80);
+  } else {
+    // Calm / Serious: soft cloud bias
+    tertiaryS = S * 0.32;
+    tertiaryL = clamp(L + 37, 75, 95);
+    bannerBgS = S * 0.25;
+    bannerBgL = clamp(L + 41, 80, 96);
+    bannerBorderS = S * 0.34;
+    bannerBorderL = clamp(L + 21, 60, 82);
+  }
+
   const tertiaryHex = hslToHex(H, tertiaryS, tertiaryL);
 
   const linkS = S * 0.90;
-  const linkL = L - 5;
-  const linkHex = hslToHex(H, linkS, linkL);
-  const linkHoverHex = hslToHex(H, linkS, linkL - 6);
+  let linkL = L - 5;
+  let linkHex = hslToHex(H, linkS, linkL);
+  let linkHoverL = linkL - 6;
+  let linkHoverHex = hslToHex(H, linkS, linkHoverL);
 
-  const bannerBgS = S * 0.25;
-  const bannerBgL = clamp(L + 41, 80, 96);
   let bannerBgHex = hslToHex(H, bannerBgS, bannerBgL);
 
-  const bannerBorderS = S * 0.34;
-  const bannerBorderL = clamp(L + 21, 60, 82);
   const bannerBorderHex = hslToHex(H, bannerBorderS, bannerBorderL);
 
   // ─── Hue-tinted text tokens ───
@@ -203,12 +233,42 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
     textSecondaryHex = hslToHex(H, 8, 35);
   }
 
-  // ─── Accessibility ───
+  // ─── Text-on-white safety ───
+
+  const ensureContrastOnWhite = (hex: string, h: number, s: number, l: number): [string, number] => {
+    let adj = l;
+    while (contrastRatio(hslToHex(h, s, adj), "#FFFFFF") < 4.5 && adj > 10) {
+      adj -= 2;
+    }
+    return [hslToHex(h, s, adj), adj];
+  };
+
+  // Link
+  if (contrastRatio(linkHex, "#FFFFFF") < 4.5) {
+    [linkHex, linkL] = ensureContrastOnWhite(linkHex, H, linkS, linkL);
+    linkHoverHex = hslToHex(H, linkS, linkL - 6);
+  }
+  // Link hover
+  if (contrastRatio(linkHoverHex, "#FFFFFF") < 4.5) {
+    [linkHoverHex] = ensureContrastOnWhite(linkHoverHex, H, linkS, linkL - 6);
+  }
+  // Text Primary
+  if (!isNeutral && contrastRatio(textPrimaryHex, "#FFFFFF") < 4.5) {
+    [textPrimaryHex] = ensureContrastOnWhite(textPrimaryHex, H, 10, 16);
+  }
+  // Text Secondary
+  if (contrastRatio(textSecondaryHex, "#FFFFFF") < 4.5) {
+    const tsh = isNeutral ? 0 : H;
+    const tss = isNeutral ? 0 : 8;
+    [textSecondaryHex] = ensureContrastOnWhite(textSecondaryHex, tsh, tss, 35);
+  }
+
+  // ─── Accessibility (text on colored surfaces) ───
 
   let textOnPrimary = bestTextColor(primaryHex);
   let adjustedL = L;
   let cr = contrastRatio(primaryHex, textOnPrimary);
-  while (cr < 4.5 && adjustedL >= 38 && adjustedL <= 58) {
+  while (cr < 4.5 && adjustedL >= 38 && adjustedL <= 60) {
     adjustedL += textOnPrimary === "#111111" ? 1 : -1;
     const adjusted = hslToHex(H, S, adjustedL);
     textOnPrimary = bestTextColor(adjusted);
@@ -218,7 +278,7 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
   let textOnBanner = bestTextColor(bannerBgHex);
   let bannerBgLAdj = bannerBgL;
   let crBanner = contrastRatio(bannerBgHex, textOnBanner);
-  while (crBanner < 4.5 && bannerBgLAdj >= 80 && bannerBgLAdj <= 96) {
+  while (crBanner < 4.5 && bannerBgLAdj >= 70 && bannerBgLAdj <= 96) {
     bannerBgLAdj += textOnBanner === "#111111" ? 1 : -1;
     bannerBgHex = hslToHex(H, bannerBgS, bannerBgLAdj);
     textOnBanner = bestTextColor(bannerBgHex);
