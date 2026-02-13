@@ -43,10 +43,8 @@ const Index = () => {
           <div className="flex flex-col md:flex-row md:gap-0">
             {/* Left column: inputs — 58% */}
             <div className="md:w-[58%] space-y-9 md:pr-24">
-              <div className="space-y-2">
-                <label className="w-fit text-sm font-medium uppercase tracking-widest text-foreground/65">
-                  PX Value
-                </label>
+              <div className="space-y-2 w-fit">
+                <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">PX Value</label>
                 <input
                   type="text"
                   inputMode="decimal"
