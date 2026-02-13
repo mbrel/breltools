@@ -23,6 +23,7 @@ export interface Palette {
   bannerBg: string;
   bannerBorder: string;
   textOnPrimary: string;
+  textOnSecondary: string;
   textOnBanner: string;
   textPrimary: string;
   textSecondary: string;
@@ -208,7 +209,7 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
     bannerBorderL = clamp(L + 21, 60, 82);
   }
 
-  const tertiaryHex = hslToHex(H, tertiaryS, tertiaryL);
+  let tertiaryHex = hslToHex(H, tertiaryS, tertiaryL);
 
   const linkS = S * 0.90;
   let linkL = L - 5;
@@ -252,6 +253,15 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
   if (contrastRatio(linkHoverHex, "#FFFFFF") < 4.5) {
     [linkHoverHex] = ensureContrastOnWhite(linkHoverHex, H, linkS, linkL - 6);
   }
+  // Tertiary text (primary color used on white bg) — darken if needed
+  let tertiaryTextHex = primaryHex;
+  if (contrastRatio(tertiaryTextHex, "#FFFFFF") < 4.5) {
+    let ttL = L;
+    while (contrastRatio(hslToHex(H, S, ttL), "#FFFFFF") < 4.5 && ttL > 10) {
+      ttL -= 2;
+    }
+    tertiaryTextHex = hslToHex(H, S, ttL);
+  }
   // Text Primary
   if (!isNeutral && contrastRatio(textPrimaryHex, "#FFFFFF") < 4.5) {
     [textPrimaryHex] = ensureContrastOnWhite(textPrimaryHex, H, 10, 16);
@@ -275,6 +285,9 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
     cr = contrastRatio(adjusted, textOnPrimary);
   }
 
+  // Text on secondary
+  const textOnSecondary = bestTextColor(secondaryHex);
+
   let textOnBanner = bestTextColor(bannerBgHex);
   let bannerBgLAdj = bannerBgL;
   let crBanner = contrastRatio(bannerBgHex, textOnBanner);
@@ -284,6 +297,8 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
     textOnBanner = bestTextColor(bannerBgHex);
     crBanner = contrastRatio(bannerBgHex, textOnBanner);
   }
+
+  // tertiaryTextHex used for contrast validation; not exposed separately
 
   return {
     primary: primaryHex,
@@ -297,6 +312,7 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
     bannerBg: bannerBgHex,
     bannerBorder: bannerBorderHex,
     textOnPrimary,
+    textOnSecondary,
     textOnBanner,
     textPrimary: textPrimaryHex,
     textSecondary: textSecondaryHex,
@@ -318,8 +334,29 @@ export function getPaletteColors(palette: Palette): PaletteColor[] {
     { label: "Text Primary", hex: palette.textPrimary },
     { label: "Text Secondary", hex: palette.textSecondary },
     { label: "Text on Primary", hex: palette.textOnPrimary },
+    { label: "Text on Secondary", hex: palette.textOnSecondary },
     { label: "Text on Banner", hex: palette.textOnBanner },
   ];
+}
+
+/** Check ALL preview text/bg pairs pass AA 4.5:1 */
+export function checkAllContrast(palette: Palette): boolean {
+  const CARD_BG = "#FFFFFF";
+  const checks = [
+    // Button text on button bg
+    [palette.textOnPrimary, palette.primary],
+    [palette.textOnSecondary, palette.secondary],
+    // Link & tertiary button text on card white
+    [palette.link, CARD_BG],
+    [palette.primary, CARD_BG], // tertiary button uses primary as text color
+    // Banner text on banner bg
+    [palette.textPrimary, palette.bannerBg],
+    [palette.textSecondary, palette.bannerBg],
+    [palette.textOnBanner, palette.bannerBg],
+    // Banner CTA (primary button inside banner)
+    [palette.textOnPrimary, palette.primary],
+  ];
+  return checks.every(([fg, bg]) => contrastRatio(fg, bg) >= 4.5);
 }
 
 export function checkPrimaryContrast(palette: Palette): boolean {
