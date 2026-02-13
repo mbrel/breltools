@@ -1,29 +1,41 @@
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { CaretDown, MagnifyingGlass } from '@phosphor-icons/react';
-import type { CSSProperty } from '@/lib/converter';
-import { CSS_PROPERTIES, PROPERTY_DESCRIPTIONS } from '@/lib/converter';
-import { cn } from '@/lib/utils';
+import { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { CaretDown, MagnifyingGlass } from "@phosphor-icons/react";
+import type { CSSProperty } from "@/lib/converter";
+import { CSS_PROPERTIES, PROPERTY_DESCRIPTIONS } from "@/lib/converter";
+import { cn } from "@/lib/utils";
 
-type Category = 'All' | 'Spacing' | 'Sizing' | 'Typography' | 'Border';
+type Category = "All" | "Spacing" | "Sizing" | "Typography" | "Border";
 
-const CATEGORIES: Category[] = ['All', 'Spacing', 'Sizing', 'Typography', 'Border'];
+const CATEGORIES: Category[] = ["All", "Spacing", "Sizing", "Typography", "Border"];
 
-const CATEGORY_MAP: Record<Exclude<Category, 'All'>, CSSProperty[]> = {
+const CATEGORY_MAP: Record<Exclude<Category, "All">, CSSProperty[]> = {
   Spacing: [
-    'gap', 'margin', 'margin-block', 'margin-bottom', 'margin-inline',
-    'margin-left', 'margin-right', 'margin-top', 'padding', 'padding-block',
-    'padding-bottom', 'padding-inline', 'padding-left', 'padding-right', 'padding-top',
+    "gap",
+    "margin",
+    "margin-block",
+    "margin-bottom",
+    "margin-inline",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding",
+    "padding-block",
+    "padding-bottom",
+    "padding-inline",
+    "padding-left",
+    "padding-right",
+    "padding-top",
   ],
-  Sizing: ['height', 'width'],
-  Typography: ['font-size', 'letter-spacing', 'line-height'],
-  Border: ['border-radius'],
+  Sizing: ["height", "width"],
+  Typography: ["font-size", "letter-spacing", "line-height"],
+  Border: ["border-radius"],
 };
 
-function getCategory(prop: CSSProperty): Exclude<Category, 'All'> {
-  for (const [cat, props] of Object.entries(CATEGORY_MAP) as [Exclude<Category, 'All'>, CSSProperty[]][]) {
+function getCategory(prop: CSSProperty): Exclude<Category, "All"> {
+  for (const [cat, props] of Object.entries(CATEGORY_MAP) as [Exclude<Category, "All">, CSSProperty[]][]) {
     if (props.includes(prop)) return cat;
   }
-  return 'Spacing';
+  return "Spacing";
 }
 
 interface PropertyPickerProps {
@@ -33,8 +45,8 @@ interface PropertyPickerProps {
 
 export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
   const [open, setOpen] = useState(false);
-  const [search, setSearch] = useState('');
-  const [activeCategory, setActiveCategory] = useState<Category>('All');
+  const [search, setSearch] = useState("");
+  const [activeCategory, setActiveCategory] = useState<Category>("All");
   const [highlightIndex, setHighlightIndex] = useState(-1);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -42,8 +54,7 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
   const listRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(() => {
-    let items: CSSProperty[] =
-      activeCategory === 'All' ? [...CSS_PROPERTIES] : [...CATEGORY_MAP[activeCategory]];
+    let items: CSSProperty[] = activeCategory === "All" ? [...CSS_PROPERTIES] : [...CATEGORY_MAP[activeCategory]];
     if (search) {
       const q = search.toLowerCase();
       items = items.filter((p) => p.toLowerCase().includes(q));
@@ -51,12 +62,12 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
     return items.sort();
   }, [activeCategory, search]);
 
-  const isFiltered = search !== '' || activeCategory !== 'All';
+  const isFiltered = search !== "" || activeCategory !== "All";
 
   const groupedItems = useMemo(() => {
     if (isFiltered) return null;
-    const groups: { category: Exclude<Category, 'All'>; items: CSSProperty[] }[] = [];
-    for (const cat of ['Spacing', 'Sizing', 'Typography', 'Border'] as Exclude<Category, 'All'>[]) {
+    const groups: { category: Exclude<Category, "All">; items: CSSProperty[] }[] = [];
+    for (const cat of ["Spacing", "Sizing", "Typography", "Border"] as Exclude<Category, "All">[]) {
       groups.push({ category: cat, items: [...CATEGORY_MAP[cat]].sort() });
     }
     return groups;
@@ -71,11 +82,10 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
     return flat;
   }, [isFiltered, filteredItems, groupedItems]);
 
-
   useEffect(() => {
     if (open) {
-      setSearch('');
-      setActiveCategory('All');
+      setSearch("");
+      setActiveCategory("All");
       setHighlightIndex(-1);
       setTimeout(() => inputRef.current?.focus(), 0);
     }
@@ -83,8 +93,8 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
 
   useEffect(() => {
     if (highlightIndex < 0 || !listRef.current) return;
-    const items = listRef.current.querySelectorAll('[data-selectable]');
-    items[highlightIndex]?.scrollIntoView({ block: 'nearest' });
+    const items = listRef.current.querySelectorAll("[data-selectable]");
+    items[highlightIndex]?.scrollIntoView({ block: "nearest" });
   }, [highlightIndex]);
 
   const select = useCallback(
@@ -97,18 +107,18 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.key === 'ArrowDown') {
+      if (e.key === "ArrowDown") {
         e.preventDefault();
         setHighlightIndex((i) => Math.min(i + 1, flatList.length - 1));
-      } else if (e.key === 'ArrowUp') {
+      } else if (e.key === "ArrowUp") {
         e.preventDefault();
         setHighlightIndex((i) => Math.max(i - 1, 0));
-      } else if (e.key === 'Enter') {
+      } else if (e.key === "Enter") {
         e.preventDefault();
         if (highlightIndex >= 0 && highlightIndex < flatList.length) {
           select(flatList[highlightIndex]);
         }
-      } else if (e.key === 'Escape') {
+      } else if (e.key === "Escape") {
         e.preventDefault();
         setOpen(false);
       }
@@ -124,11 +134,13 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         className="flex h-auto w-full items-center justify-between bg-transparent rounded-[2px] px-4 py-3 text-base text-foreground outline-none transition-colors"
-        style={{ border: '1px solid hsl(var(--foreground) / 0.1)' }}
+        style={{ border: "1px solid hsl(var(--foreground) / 0.1)" }}
       >
         <span className="text-base">{value}</span>
         <div className="flex items-center gap-2 ml-auto">
-          <span className="text-sm text-foreground/65">{activeCategory === 'All' ? 'all' : activeCategory.toLowerCase()}</span>
+          <span className="text-sm text-foreground/65">
+            {activeCategory === "All" ? "all" : activeCategory.toLowerCase()}
+          </span>
           <CaretDown size={14} className="text-foreground/65" />
         </div>
       </button>
@@ -144,15 +156,19 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
             ref={panelRef}
             className="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg bg-popover rounded-[2px] shadow-sm animate-in fade-in-0"
             style={{
-              border: '1px solid hsl(var(--foreground) / 0.1)',
-              maxHeight: '85vh',
-              display: 'flex',
-              flexDirection: 'column',
+              border: "1px solid hsl(var(--foreground) / 0.1)",
+              height: "85vh",
+              maxHeight: "85vh",
+              display: "flex",
+              flexDirection: "column",
             }}
             onKeyDown={handleKeyDown}
           >
             {/* Search */}
-            <div className="flex items-center px-3 shrink-0" style={{ borderBottom: '1px solid hsl(var(--foreground) / 0.1)' }}>
+            <div
+              className="flex items-center px-3 shrink-0"
+              style={{ borderBottom: "1px solid hsl(var(--foreground) / 0.1)" }}
+            >
               <MagnifyingGlass size={14} className="mr-2 shrink-0 text-foreground/65" />
               <input
                 ref={inputRef}
@@ -168,7 +184,10 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
             </div>
 
             {/* Category chips */}
-            <div className="flex flex-wrap gap-1.5 px-3 py-2 shrink-0" style={{ borderBottom: '1px solid hsl(var(--foreground) / 0.1)' }}>
+            <div
+              className="flex flex-wrap gap-1.5 px-3 py-2 shrink-0"
+              style={{ borderBottom: "1px solid hsl(var(--foreground) / 0.1)" }}
+            >
               {CATEGORIES.map((cat) => (
                 <button
                   key={cat}
@@ -178,10 +197,10 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
                     setHighlightIndex(-1);
                   }}
                   className={cn(
-                    'px-2.5 py-0.5 text-sm font-medium transition-colors rounded-[2px]',
+                    "px-2.5 py-0.5 text-sm font-medium transition-colors rounded-[2px]",
                     activeCategory === cat
-                      ? 'bg-foreground text-background'
-                      : 'bg-transparent text-foreground/65 hover:text-foreground',
+                      ? "bg-foreground text-background"
+                      : "bg-transparent text-foreground/65 hover:text-foreground",
                   )}
                 >
                   {cat}
@@ -190,11 +209,13 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
             </div>
 
             {/* List */}
-            <div ref={listRef} className="overflow-y-auto p-1 scrollbar-editorial" style={{ flex: '1 1 0', minHeight: 0 }}>
+            <div
+              ref={listRef}
+              className="overflow-y-auto p-1 scrollbar-editorial"
+              style={{ flex: "1 1 0", minHeight: 0 }}
+            >
               {flatList.length === 0 ? (
-                <p className="py-6 text-center text-sm text-foreground/65">
-                  No properties found.
-                </p>
+                <p className="py-6 text-center text-sm text-foreground/65">No properties found.</p>
               ) : isFiltered ? (
                 filteredItems.map((prop, i) => (
                   <ItemRow
@@ -251,14 +272,14 @@ function ItemRow({
       data-selectable
       onClick={() => onSelect(prop)}
       className={cn(
-        'flex w-full items-center justify-between rounded-[2px] px-2 py-1.5 text-base outline-none transition-colors',
-        isHighlighted && 'bg-[hsl(var(--foreground)/0.05)]',
-        !isHighlighted && 'hover:bg-[hsl(var(--foreground)/0.05)]',
-        isSelected && !isHighlighted && 'font-medium',
+        "flex w-full items-center justify-between rounded-[2px] px-2 py-1.5 text-base outline-none transition-colors",
+        isHighlighted && "bg-[hsl(var(--foreground)/0.05)]",
+        !isHighlighted && "hover:bg-[hsl(var(--foreground)/0.05)]",
+        isSelected && !isHighlighted && "font-medium",
       )}
     >
       <span>{prop}</span>
-      <span className={cn('text-sm', isHighlighted ? 'text-foreground/70' : 'text-foreground/65')}>
+      <span className={cn("text-sm", isHighlighted ? "text-foreground/70" : "text-foreground/65")}>
         {PROPERTY_DESCRIPTIONS[prop]}
       </span>
     </button>
