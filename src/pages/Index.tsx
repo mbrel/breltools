@@ -59,7 +59,7 @@ const Index = () => {
                 />
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-2 w-fit">
                 <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">Property</label>
                 <PropertyPicker value={property} onValueChange={(v) => setProperty(v)} />
               </div>
