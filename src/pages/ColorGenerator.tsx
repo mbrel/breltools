@@ -12,6 +12,7 @@ import {
   checkPrimaryContrast,
   checkBannerContrast,
   MOODS,
+  MOOD_RADIUS,
   COLOR_DIRECTIONS,
   DIRECTION_SWATCHES,
 } from "@/lib/color-generator";
@@ -20,10 +21,12 @@ const ColorGenerator = () => {
   const [mood, setMood] = useState<Mood>("Calm");
   const [direction, setDirection] = useState<ColorDirection>("Blue");
   const [palette, setPalette] = useState<Palette>(() => generatePalette("Calm", "Blue"));
+  const [activeMood, setActiveMood] = useState<Mood>("Calm");
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
 
   const handleGenerate = useCallback(() => {
     setPalette(generatePalette(mood, direction));
+    setActiveMood(mood);
   }, [mood, direction]);
 
   const handleCopy = useCallback((hex: string, idx: number) => {
@@ -34,9 +37,11 @@ const ColorGenerator = () => {
 
   const passesAA = checkPrimaryContrast(palette) && checkBannerContrast(palette);
   const paletteColors = getPaletteColors(palette);
+  const radius = MOOD_RADIUS[activeMood];
+  const radiusPx = `${radius}px`;
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen flex flex-col" style={{ backgroundColor: "#F7F7F5" }}>
       <main className="flex-1">
         <div className="mx-auto max-w-[1200px] px-6 md:px-12 lg:px-32 py-16 sm:py-24">
           {/* Hero */}
@@ -73,7 +78,7 @@ const ColorGenerator = () => {
           {/* Two-column tool */}
           <div className="flex flex-col md:flex-row md:gap-12 lg:gap-0">
             {/* Left column: controls */}
-            <div className="md:w-1/2 space-y-9 md:pr-0 lg:pr-16">
+            <div className="md:w-1/2 space-y-12 md:pr-0 lg:pr-16">
               {/* Mood */}
               <div className="space-y-2">
                 <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">Mood</label>
@@ -99,19 +104,19 @@ const ColorGenerator = () => {
                 <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">
                   Color Direction
                 </label>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-3">
                   {COLOR_DIRECTIONS.map((d) => (
                     <button
                       key={d}
                       onClick={() => setDirection(d)}
-                      className="flex flex-col items-center gap-1 group"
+                      className="flex flex-col items-center gap-1.5 group"
                       title={d}
                     >
                       <div
-                        className={`w-8 h-8 rounded-[2px] transition-colors ${
+                        className={`w-[44px] h-[44px] rounded-lg transition-all ${
                           direction === d
-                            ? "ring-2 ring-foreground ring-offset-2 ring-offset-background"
-                            : "hover:ring-1 hover:ring-foreground/30 hover:ring-offset-1 hover:ring-offset-background"
+                            ? "ring-2 ring-foreground ring-offset-2 ring-offset-[#F7F7F5]"
+                            : "hover:scale-105"
                         }`}
                         style={{ backgroundColor: DIRECTION_SWATCHES[d] }}
                       />
@@ -151,9 +156,11 @@ const ColorGenerator = () => {
 
                 {/* Preview card */}
                 <div
-                  className="rounded-[2px] p-6 space-y-5"
+                  className="p-6 space-y-5"
                   style={{
+                    backgroundColor: "#FFFFFF",
                     border: "1px solid hsl(var(--foreground) / 0.1)",
+                    borderRadius: radiusPx,
                     "--cg-primary": palette.primary,
                     "--cg-primary-hover": palette.primaryHover,
                     "--cg-primary-pressed": palette.primaryPressed,
@@ -172,10 +179,12 @@ const ColorGenerator = () => {
                   <div className="space-y-1.5">
                     <span className="text-[11px] text-foreground/50 uppercase tracking-widest">Primary</span>
                     <button
-                      className="block px-5 py-2 text-sm font-medium rounded-[2px] transition-colors"
+                      className="block px-5 text-sm font-medium transition-colors"
                       style={{
                         backgroundColor: "var(--cg-primary)",
                         color: "var(--cg-text-on-primary)",
+                        borderRadius: radiusPx,
+                        height: "44px",
                       }}
                       onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--cg-primary-hover)")}
                       onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--cg-primary)")}
@@ -190,10 +199,12 @@ const ColorGenerator = () => {
                   <div className="space-y-1.5">
                     <span className="text-[11px] text-foreground/50 uppercase tracking-widest">Secondary</span>
                     <button
-                      className="block px-5 py-2 text-sm font-medium rounded-[2px] transition-colors"
+                      className="block px-5 text-sm font-medium transition-colors"
                       style={{
                         backgroundColor: "var(--cg-secondary)",
                         color: "var(--cg-text-on-banner)",
+                        borderRadius: radiusPx,
+                        height: "44px",
                       }}
                       onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--cg-secondary-hover)")}
                       onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--cg-secondary)")}
@@ -206,8 +217,12 @@ const ColorGenerator = () => {
                   <div className="space-y-1.5">
                     <span className="text-[11px] text-foreground/50 uppercase tracking-widest">Tertiary</span>
                     <button
-                      className="block px-5 py-2 text-sm font-medium rounded-[2px] transition-colors bg-transparent"
-                      style={{ color: "var(--cg-primary)" }}
+                      className="block px-5 text-sm font-medium transition-colors bg-transparent"
+                      style={{
+                        color: "var(--cg-primary)",
+                        borderRadius: radiusPx,
+                        height: "44px",
+                      }}
                       onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--cg-tertiary)")}
                       onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
                     >
@@ -234,10 +249,11 @@ const ColorGenerator = () => {
                   <div className="space-y-1.5">
                     <span className="text-[11px] text-foreground/50 uppercase tracking-widest">Banner</span>
                     <div
-                      className="rounded-[2px] px-4 py-3 space-y-1"
+                      className="px-4 py-3 space-y-1"
                       style={{
                         backgroundColor: "var(--cg-banner-bg)",
                         border: `1px solid var(--cg-banner-border)`,
+                        borderRadius: radiusPx,
                       }}
                     >
                       <p className="text-sm font-medium" style={{ color: "var(--cg-text-on-banner)" }}>
@@ -247,10 +263,11 @@ const ColorGenerator = () => {
                         A short description text goes here explaining something useful.
                       </p>
                       <button
-                        className="mt-1 px-3 py-1 text-[12px] font-medium rounded-[2px] transition-colors"
+                        className="mt-1 px-3 py-1 text-[12px] font-medium transition-colors"
                         style={{
                           backgroundColor: "var(--cg-primary)",
                           color: "var(--cg-text-on-primary)",
+                          borderRadius: radiusPx,
                         }}
                         onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--cg-primary-hover)")}
                         onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--cg-primary)")}
@@ -272,10 +289,12 @@ const ColorGenerator = () => {
               {paletteColors.map((c, i) => (
                 <div key={c.label} className="space-y-1.5">
                   <div
-                    className="w-full h-14 rounded-[2px]"
+                    className="w-full"
                     style={{
+                      height: "64px",
                       backgroundColor: c.hex,
                       border: "1px solid hsl(var(--foreground) / 0.1)",
+                      borderRadius: radiusPx,
                     }}
                   />
                   <div className="flex items-center justify-between">

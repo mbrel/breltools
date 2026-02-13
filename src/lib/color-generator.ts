@@ -24,6 +24,8 @@ export interface Palette {
   bannerBorder: string;
   textOnPrimary: string;
   textOnBanner: string;
+  textPrimary: string;
+  textSecondary: string;
 }
 
 // ─── Constants ───
@@ -45,6 +47,13 @@ const MOOD_BASELINES: Record<Mood, MoodBaseline> = {
   Bold:    { s: 80, l: 45, hoverDelta: -6, pressedDelta: -12 },
   Playful: { s: 75, l: 55, hoverDelta: -6, pressedDelta: -10 },
   Serious: { s: 35, l: 40, hoverDelta: -4, pressedDelta: -8 },
+};
+
+export const MOOD_RADIUS: Record<Mood, number> = {
+  Serious: 8,
+  Calm: 12,
+  Bold: 14,
+  Playful: 16,
 };
 
 // ─── Helpers ───
@@ -108,6 +117,17 @@ function bestTextColor(bgHex: string): string {
   const dark = "#111111";
   const cw = contrastRatio(bgHex, white);
   const cd = contrastRatio(bgHex, dark);
+
+  // Both pass AA
+  if (cw >= 4.5 && cd >= 4.5) {
+    // Parse bg luminance to decide preference
+    const h = bgHex.replace("#", "");
+    const rgb = [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)] as [number, number, number];
+    const lum = relativeLuminance(...rgb);
+    // For darker/saturated backgrounds prefer white, for light prefer dark
+    return lum < 0.4 ? white : dark;
+  }
+
   return cd >= cw ? dark : white;
 }
 
@@ -118,7 +138,6 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
   const H = HUE_MAP[direction];
   const baseline = MOOD_BASELINES[mood];
 
-  // Start from mood baseline
   let S = isNeutral ? 8 : baseline.s;
   let L = baseline.l;
   let hoverDelta = baseline.hoverDelta;
@@ -126,7 +145,6 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
 
   // ─── COTY 2026 Refinement Layer ───
 
-  // Saturation restraint
   if (!isNeutral) {
     S = S * 0.92;
     S = clamp(S, 30, 80);
@@ -134,14 +152,11 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
     S = clamp(S, 5, 12);
   }
 
-  // Primary lightness guardrails
   L = clamp(L, 38, 58);
 
-  // State intensity restraint
   hoverDelta = clamp(hoverDelta, -8, -4);
   pressedDelta = clamp(pressedDelta, -14, -8);
 
-  // Calm/Serious prefer smaller deltas
   if (mood === "Calm" || mood === "Serious") {
     hoverDelta = Math.max(hoverDelta, -5);
     pressedDelta = Math.max(pressedDelta, -10);
@@ -167,7 +182,6 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
   const linkHex = hslToHex(H, linkS, linkL);
   const linkHoverHex = hslToHex(H, linkS, linkL - 6);
 
-  // Soft background bias (COTY "cloudy/airy" feel)
   const bannerBgS = S * 0.25;
   const bannerBgL = clamp(L + 41, 80, 96);
   let bannerBgHex = hslToHex(H, bannerBgS, bannerBgL);
@@ -176,10 +190,22 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
   const bannerBorderL = clamp(L + 21, 60, 82);
   const bannerBorderHex = hslToHex(H, bannerBorderS, bannerBorderL);
 
+  // ─── Hue-tinted text tokens ───
+
+  let textPrimaryHex: string;
+  let textSecondaryHex: string;
+
+  if (isNeutral) {
+    textPrimaryHex = "#111111";
+    textSecondaryHex = hslToHex(0, 0, 35);
+  } else {
+    textPrimaryHex = hslToHex(H, 10, 16);
+    textSecondaryHex = hslToHex(H, 8, 35);
+  }
+
   // ─── Accessibility ───
 
   let textOnPrimary = bestTextColor(primaryHex);
-  // Adjust primary L if contrast fails
   let adjustedL = L;
   let cr = contrastRatio(primaryHex, textOnPrimary);
   while (cr < 4.5 && adjustedL >= 38 && adjustedL <= 58) {
@@ -212,21 +238,25 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
     bannerBorder: bannerBorderHex,
     textOnPrimary,
     textOnBanner,
+    textPrimary: textPrimaryHex,
+    textSecondary: textSecondaryHex,
   };
 }
 
 export function getPaletteColors(palette: Palette): PaletteColor[] {
   return [
-    { label: "Primary", hex: palette.primary },
-    { label: "Primary Hover", hex: palette.primaryHover },
-    { label: "Primary Pressed", hex: palette.primaryPressed },
-    { label: "Secondary", hex: palette.secondary },
-    { label: "Secondary Hover", hex: palette.secondaryHover },
-    { label: "Tertiary", hex: palette.tertiary },
+    { label: "Primary Button", hex: palette.primary },
+    { label: "Primary Button Hover", hex: palette.primaryHover },
+    { label: "Primary Button Pressed", hex: palette.primaryPressed },
+    { label: "Secondary Button", hex: palette.secondary },
+    { label: "Secondary Button Hover", hex: palette.secondaryHover },
+    { label: "Tertiary Button", hex: palette.tertiary },
     { label: "Link", hex: palette.link },
     { label: "Link Hover", hex: palette.linkHover },
     { label: "Banner Background", hex: palette.bannerBg },
     { label: "Banner Border", hex: palette.bannerBorder },
+    { label: "Text Primary", hex: palette.textPrimary },
+    { label: "Text Secondary", hex: palette.textSecondary },
     { label: "Text on Primary", hex: palette.textOnPrimary },
     { label: "Text on Banner", hex: palette.textOnBanner },
   ];
@@ -247,7 +277,6 @@ export const COLOR_DIRECTIONS: ColorDirection[] = [
   "Orange", "Red", "Pink", "Purple", "Neutral",
 ];
 
-// Swatch preview colors for direction picker
 export const DIRECTION_SWATCHES: Record<ColorDirection, string> = {
   Blue: hslToHex(220, 55, 52),
   Teal: hslToHex(190, 55, 48),
