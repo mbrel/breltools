@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { ChevronDown, Search } from 'lucide-react';
+import { CaretDown, MagnifyingGlass } from '@phosphor-icons/react';
 import type { CSSProperty } from '@/lib/converter';
 import { CSS_PROPERTIES, PROPERTY_DESCRIPTIONS } from '@/lib/converter';
 import { cn } from '@/lib/utils';
@@ -137,7 +137,7 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
         <span>{value}</span>
         <div className="flex items-center gap-2 ml-auto">
           <span className="text-xs text-foreground/65">{activeCategory === 'All' ? 'all' : activeCategory.toLowerCase()}</span>
-          <ChevronDown className="h-3.5 w-3.5 text-foreground/65" />
+          <CaretDown size={14} className="text-foreground/65" />
         </div>
       </button>
 
@@ -149,7 +149,7 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
         >
           {/* Search */}
           <div className="flex items-center px-3" style={{ borderBottom: '1px solid hsl(var(--foreground) / 0.1)' }}>
-            <Search className="mr-2 h-3.5 w-3.5 shrink-0 text-foreground/65" />
+            <MagnifyingGlass size={14} className="mr-2 shrink-0 text-foreground/65" />
             <input
               ref={inputRef}
               type="text"
