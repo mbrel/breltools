@@ -42,7 +42,7 @@ const Index = () => {
           {/* Two-column tool */}
           <div className="flex flex-col md:flex-row md:gap-0">
             {/* Left column: inputs — 58% */}
-            <div className="md:w-[58%] space-y-9 md:pr-24">
+            <div className="md:w-[58%] md:pr-24 grid grid-cols-1 md:grid-cols-2 gap-y-9 gap-x-16">
               <div className="space-y-2 w-fit">
                 <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">PX Value</label>
                 <input
@@ -59,7 +59,7 @@ const Index = () => {
                 />
               </div>
 
-              <div className="space-y-2 w-fit">
+              <div className="space-y-2">
                 <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">Property</label>
                 <PropertyPicker value={property} onValueChange={(v) => setProperty(v)} />
               </div>
