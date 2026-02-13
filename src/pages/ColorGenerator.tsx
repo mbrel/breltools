@@ -43,18 +43,10 @@ const ColorGenerator = () => {
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: "#F7F7F5" }}>
       <main className="flex-1">
-        <div className="mx-auto max-w-[1200px] px-6 md:px-12 lg:px-32 py-16 sm:py-24">
-          {/* Hero */}
-          <header className="mb-16 sm:mb-28">
-            <h1 className="font-display text-5xl sm:text-[56px] font-semibold leading-[1.1] tracking-tight text-foreground">
-              Color
-              <br />
-              Generator
-            </h1>
-            <p className="mt-4 text-base text-foreground/65">
-              Pick a mood and a color direction. We'll suggest modern, accessible UI colors.
-            </p>
-            <nav className="mt-6 flex gap-4">
+        <div className="mx-auto max-w-[1200px] px-6 md:px-12 lg:px-24 py-16 sm:py-24">
+          {/* Top menu */}
+          <div className="flex justify-end pt-0 mb-12">
+            <nav className="flex gap-4">
               <NavLink
                 to="/"
                 className="text-sm text-foreground/65 hover:text-foreground transition-colors"
@@ -70,6 +62,18 @@ const ColorGenerator = () => {
                 Color Generator
               </NavLink>
             </nav>
+          </div>
+
+          {/* Hero */}
+          <header className="mb-16 sm:mb-28">
+            <h1 className="font-display text-5xl sm:text-[56px] font-semibold leading-[1.1] tracking-tight text-foreground">
+              Color
+              <br />
+              Generator
+            </h1>
+            <p className="mt-4 text-base text-foreground/65">
+              Pick a mood and a color direction. We'll suggest modern, accessible UI colors.
+            </p>
           </header>
 
           {/* Divider */}
@@ -104,7 +108,7 @@ const ColorGenerator = () => {
                 <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">
                   Color Direction
                 </label>
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-5">
                   {COLOR_DIRECTIONS.map((d) => (
                     <button
                       key={d}
@@ -158,6 +162,7 @@ const ColorGenerator = () => {
                 <div
                   className="p-6 space-y-5"
                   style={{
+                    fontFamily: "'Inter', sans-serif",
                     backgroundColor: "#FFFFFF",
                     border: "1px solid hsl(var(--foreground) / 0.1)",
                     borderRadius: radiusPx,
