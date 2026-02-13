@@ -71,19 +71,6 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
     return flat;
   }, [isFiltered, filteredItems, groupedItems]);
 
-  // Position the overlay below the trigger
-  const [overlayStyle, setOverlayStyle] = useState<React.CSSProperties>({});
-
-  useEffect(() => {
-    if (!open || !triggerRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    setOverlayStyle({
-      position: 'fixed',
-      top: rect.bottom + 4,
-      left: rect.left,
-      width: rect.width,
-    });
-  }, [open]);
 
   useEffect(() => {
     if (open) {
@@ -155,9 +142,8 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
           {/* Panel */}
           <div
             ref={panelRef}
-            className="z-50 bg-popover rounded-[2px] shadow-sm animate-in fade-in-0 zoom-in-95"
+            className="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-popover rounded-[2px] shadow-sm animate-in fade-in-0 zoom-in-95"
             style={{
-              ...overlayStyle,
               border: '1px solid hsl(var(--foreground) / 0.1)',
               maxHeight: 'min(40vh, 400px)',
               display: 'flex',
