@@ -157,7 +157,7 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
             className="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg bg-popover rounded-[2px] shadow-sm animate-in fade-in-0"
             style={{
               border: "1px solid hsl(var(--foreground) / 0.1)",
-              height: "85vh",
+              height: "75vh",
               maxHeight: "85vh",
               display: "flex",
               flexDirection: "column",
