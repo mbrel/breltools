@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy } from '@phosphor-icons/react';
 import type { ConversionResult } from '@/lib/converter';
 
 interface ResultPanelProps {
@@ -72,9 +72,9 @@ export function ResultPanel({ result }: ResultPanelProps) {
               aria-label={copied ? 'Copied' : 'Copy'}
             >
               {copied ? (
-                <Check className="h-[18px] w-[18px]" />
+                <Check size={18} />
               ) : (
-                <Copy className="h-[18px] w-[18px]" />
+                <Copy size={18} />
               )}
             </button>
           </div>
