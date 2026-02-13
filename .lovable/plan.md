@@ -1,43 +1,27 @@
 
 
-## Fix: Modal sliding in from bottom-right
+## Add Enter Key to Move Focus from PX Input to Property Picker
 
-### Problem
-The `animate-in` class from `tailwindcss-animate` resets all transform properties (translate, scale, rotate) to `0` at the start of the animation. Since the modal is centered with `top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2`, the animation overrides these translations -- making the modal animate from the bottom-right corner (0,0 translate) to center (-50%,-50% translate).
-
-### Solution
-Remove `animate-in fade-in zoom-in-100 duration-200` entirely and use a custom CSS keyframe that only animates opacity -- leaving the centering transforms untouched.
+### What changes
+When the user presses Enter in the PX Value input field, focus will move to the Property Picker button, opening the dropdown for quick property selection.
 
 ### Technical Details
 
-**1. Add a simple fade keyframe in `src/index.css`:**
+**File: `src/pages/Index.tsx`**
 
-```css
-@keyframes modal-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
+- Add a `useRef` for the PropertyPicker trigger button
+- Add an `onKeyDown` handler to the PX input that, on Enter, calls `ref.current?.click()` or `ref.current?.focus()` on the PropertyPicker
+- Pass the ref to `PropertyPicker` via a new `triggerRef` prop (or use `forwardRef`)
 
-.animate-modal-fade-in {
-  animation: modal-fade-in 0.2s ease-out;
-}
-```
+**File: `src/components/PropertyPicker.tsx`**
 
-**2. Update `src/components/PropertyPicker.tsx` (line 157):**
+- Accept an optional forwarded ref (using `React.forwardRef`) so the parent can reference the trigger button
+- Merge the existing internal `triggerRef` with the forwarded ref
 
-Replace:
-```
-zoom-in-100 animate-in fade-in duration-200
-```
-With:
-```
-animate-modal-fade-in
-```
-
-This ensures the modal fades in cleanly without any transform interference.
+### Summary of changes
 
 | File | Change |
 |------|--------|
-| `src/index.css` | Add `modal-fade-in` keyframe and utility class |
-| `src/components/PropertyPicker.tsx` | Replace animation classes with `animate-modal-fade-in` |
+| `src/pages/Index.tsx` | Add a ref, pass it to `PropertyPicker`, add `onKeyDown` on the input to focus the picker on Enter |
+| `src/components/PropertyPicker.tsx` | Wrap component with `forwardRef` and merge the forwarded ref with the internal `triggerRef` |
 
