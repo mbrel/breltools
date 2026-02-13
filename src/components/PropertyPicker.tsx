@@ -36,7 +36,8 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState<Category>('All');
   const [highlightIndex, setHighlightIndex] = useState(-1);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -70,15 +71,18 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
     return flat;
   }, [isFiltered, filteredItems, groupedItems]);
 
+  // Position the overlay below the trigger
+  const [overlayStyle, setOverlayStyle] = useState<React.CSSProperties>({});
+
   useEffect(() => {
-    if (!open) return;
-    const handler = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    if (!open || !triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    setOverlayStyle({
+      position: 'fixed',
+      top: rect.bottom + 4,
+      left: rect.left,
+      width: rect.width,
+    });
   }, [open]);
 
   useEffect(() => {
@@ -126,12 +130,13 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
   );
 
   return (
-    <div ref={containerRef} className="relative" onKeyDown={handleKeyDown}>
+    <div className="relative">
       {/* Trigger */}
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex h-auto w-full items-center justify-between bg-transparent rounded-none px-4 py-3 text-base text-foreground outline-none transition-colors"
+        className="flex h-auto w-full items-center justify-between bg-transparent rounded-[2px] px-4 py-3 text-base text-foreground outline-none transition-colors"
         style={{ border: '1px solid hsl(var(--foreground) / 0.1)' }}
       >
         <span className="text-base">{value}</span>
@@ -141,89 +146,103 @@ export function PropertyPicker({ value, onValueChange }: PropertyPickerProps) {
         </div>
       </button>
 
-      {/* Dropdown */}
+      {/* Overlay */}
       {open && (
-        <div
-          className="absolute left-0 z-50 mt-1 w-full bg-popover shadow-sm animate-in fade-in-0 zoom-in-95"
-          style={{ border: '1px solid hsl(var(--foreground) / 0.1)' }}
-        >
-          {/* Search */}
-          <div className="flex items-center px-3" style={{ borderBottom: '1px solid hsl(var(--foreground) / 0.1)' }}>
-            <MagnifyingGlass size={14} className="mr-2 shrink-0 text-foreground/65" />
-            <input
-              ref={inputRef}
-              type="text"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setHighlightIndex(-1);
-              }}
-              placeholder="Search properties…"
-              className="flex h-10 w-full bg-transparent py-2 text-base outline-none placeholder:text-foreground/30"
-            />
-          </div>
+        <>
+          {/* Backdrop */}
+          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
 
-          {/* Category chips */}
-          <div className="flex flex-wrap gap-1.5 px-3 py-2" style={{ borderBottom: '1px solid hsl(var(--foreground) / 0.1)' }}>
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => {
-                  setActiveCategory(cat);
+          {/* Panel */}
+          <div
+            ref={panelRef}
+            className="z-50 bg-popover rounded-[2px] shadow-sm animate-in fade-in-0 zoom-in-95"
+            style={{
+              ...overlayStyle,
+              border: '1px solid hsl(var(--foreground) / 0.1)',
+              maxHeight: 'min(40vh, 400px)',
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+            onKeyDown={handleKeyDown}
+          >
+            {/* Search */}
+            <div className="flex items-center px-3 shrink-0" style={{ borderBottom: '1px solid hsl(var(--foreground) / 0.1)' }}>
+              <MagnifyingGlass size={14} className="mr-2 shrink-0 text-foreground/65" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
                   setHighlightIndex(-1);
                 }}
-                className={cn(
-                  'px-2.5 py-0.5 text-sm font-medium transition-colors',
-                  activeCategory === cat
-                    ? 'bg-foreground text-background'
-                    : 'bg-transparent text-foreground/65 hover:text-foreground',
-                )}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
+                placeholder="Search properties…"
+                className="flex h-10 w-full bg-transparent py-2 text-base outline-none placeholder:text-foreground/30"
+              />
+            </div>
 
-          {/* List */}
-          <div ref={listRef} className="max-h-[260px] overflow-y-auto p-1">
-            {flatList.length === 0 ? (
-              <p className="py-6 text-center text-sm text-foreground/65">
-                No properties found.
-              </p>
-            ) : isFiltered ? (
-              filteredItems.map((prop, i) => (
-                <ItemRow
-                  key={prop}
-                  prop={prop}
-                  isSelected={prop === value}
-                  isHighlighted={i === highlightIndex}
-                  onSelect={select}
-                />
-              ))
-            ) : (
-              groupedItems?.map((group) => (
-                <div key={group.category}>
-                  <div className="px-2 py-1.5 text-[13px] font-medium uppercase tracking-widest text-foreground/65">
-                    {group.category}
+            {/* Category chips */}
+            <div className="flex flex-wrap gap-1.5 px-3 py-2 shrink-0" style={{ borderBottom: '1px solid hsl(var(--foreground) / 0.1)' }}>
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => {
+                    setActiveCategory(cat);
+                    setHighlightIndex(-1);
+                  }}
+                  className={cn(
+                    'px-2.5 py-0.5 text-sm font-medium transition-colors rounded-[2px]',
+                    activeCategory === cat
+                      ? 'bg-foreground text-background'
+                      : 'bg-transparent text-foreground/65 hover:text-foreground',
+                  )}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            {/* List */}
+            <div ref={listRef} className="overflow-y-auto p-1 scrollbar-editorial" style={{ flex: '1 1 0', minHeight: 0 }}>
+              {flatList.length === 0 ? (
+                <p className="py-6 text-center text-sm text-foreground/65">
+                  No properties found.
+                </p>
+              ) : isFiltered ? (
+                filteredItems.map((prop, i) => (
+                  <ItemRow
+                    key={prop}
+                    prop={prop}
+                    isSelected={prop === value}
+                    isHighlighted={i === highlightIndex}
+                    onSelect={select}
+                  />
+                ))
+              ) : (
+                groupedItems?.map((group) => (
+                  <div key={group.category}>
+                    <div className="px-2 py-1.5 text-[13px] font-medium uppercase tracking-widest text-foreground/65">
+                      {group.category}
+                    </div>
+                    {group.items.map((prop) => {
+                      const flatIdx = flatList.indexOf(prop);
+                      return (
+                        <ItemRow
+                          key={prop}
+                          prop={prop}
+                          isSelected={prop === value}
+                          isHighlighted={flatIdx === highlightIndex}
+                          onSelect={select}
+                        />
+                      );
+                    })}
                   </div>
-                  {group.items.map((prop) => {
-                    const flatIdx = flatList.indexOf(prop);
-                    return (
-                      <ItemRow
-                        key={prop}
-                        prop={prop}
-                        isSelected={prop === value}
-                        isHighlighted={flatIdx === highlightIndex}
-                        onSelect={select}
-                      />
-                    );
-                  })}
-                </div>
-              ))
-            )}
+                ))
+              )}
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   );
@@ -246,13 +265,14 @@ function ItemRow({
       data-selectable
       onClick={() => onSelect(prop)}
       className={cn(
-        'flex w-full items-center justify-between px-2 py-1.5 text-base outline-none transition-colors',
-        isHighlighted && 'bg-accent text-accent-foreground',
+        'flex w-full items-center justify-between rounded-[2px] px-2 py-1.5 text-base outline-none transition-colors',
+        isHighlighted && 'bg-[hsl(var(--foreground)/0.05)]',
+        !isHighlighted && 'hover:bg-[hsl(var(--foreground)/0.05)]',
         isSelected && !isHighlighted && 'font-medium',
       )}
     >
       <span>{prop}</span>
-      <span className={cn('text-sm', isHighlighted ? 'text-accent-foreground/70' : 'text-foreground/65')}>
+      <span className={cn('text-sm', isHighlighted ? 'text-foreground/70' : 'text-foreground/65')}>
         {PROPERTY_DESCRIPTIONS[prop]}
       </span>
     </button>
