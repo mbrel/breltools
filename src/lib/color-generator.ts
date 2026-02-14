@@ -452,12 +452,13 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
     secondaryHover = tintScale[2].hex;
     textOnSecondaryHover = pickForeground(secondaryHover, onDark, onLight);
   }
-  let secondaryPressed = accentScale[3].hex;
+  let secondaryPressed = tintScale[3].hex;
   let textOnSecondaryPressed = pickForeground(secondaryPressed, onDark, onLight);
   if (contrastRatio(textOnSecondaryPressed, secondaryPressed) < 4.5) {
-    secondaryPressed = accentScale[2].hex;
+    secondaryPressed = tintScale[2].hex;
     textOnSecondaryPressed = pickForeground(secondaryPressed, onDark, onLight);
   }
+
 
   // ─── Link: darkest accent passing 4.5:1 vs paper ───
   // For high-luminance hues, start searching from 800+ to ensure dark enough links
