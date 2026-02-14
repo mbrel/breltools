@@ -477,11 +477,7 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
   }
 
   // ─── Tertiary ───
-  const tertiaryBorder = interpolateHex(
-    tertiaryText,
-    neutralScale.surface,
-    0.6
-  );
+  const tertiaryBorder = accentScale[3].hex;
   const tertiaryHoverBg = tintScale[1].hex;
   const tertiaryActiveBg = tintScale[2].hex;
 
