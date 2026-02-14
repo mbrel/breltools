@@ -213,7 +213,7 @@ type LuminanceCategory = "dark" | "mid" | "high";
 function getLuminanceCategory(bgHex: string): LuminanceCategory {
   const lum = hexLuminance(bgHex);
   if (lum < 0.15) return "dark";
-  if (lum > 0.35) return "high";
+  if (lum > 0.45) return "high";
   return "mid";
 }
 
