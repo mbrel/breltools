@@ -110,7 +110,7 @@ const NEON_ANCHOR_OVERRIDE: Partial<Record<ColorDirection, number>> = {
 };
 
 // Neon (Playful) chroma curve — higher saturation throughout
-const NEON_ACCENT_C = [0.03, 0.08, 0.15, 0.22, 0.26, 0.28, 0.25, 0.20, 0.16, 0.12];
+const NEON_ACCENT_C = [0.02, 0.06, 0.12, 0.18, 0.22, 0.24, 0.22, 0.18, 0.14, 0.10];
 
 // True-hue overrides for Playful/Neon to prevent drift
 const NEON_HUE_OVERRIDE: Partial<Record<ColorDirection, number>> = {
