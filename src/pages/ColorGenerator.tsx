@@ -212,7 +212,7 @@ function PreviewCard({
           <p className="text-sm font-medium" style={{ color: palette.bannerTitle }}>
             Information banner
           </p>
-          <p className="text-[13px]" style={{ color: palette.bannerBody }}>
+          <p className="text-[13px] pb-4" style={{ color: palette.bannerBody }}>
             A short description text goes here explaining something useful.
           </p>
           <button
