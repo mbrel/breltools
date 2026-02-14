@@ -95,12 +95,21 @@ const MOOD_L_SHIFT: Record<Mood, number> = {
 const MOOD_ANCHOR: Record<Mood, number> = {
   Calm: 400,
   Bold: 500,     // Bold = previous Playful
-  Playful: 500,  // Neon: mid-range anchor
+  Playful: 500,  // Neon: default, overridden per-direction below
   Serious: 750,
 };
 
+// Neon (Playful) per-direction anchor: pick the step that best represents
+// the "true hue" visually — prioritize hue identity over numeric step.
+const NEON_ANCHOR_OVERRIDE: Partial<Record<ColorDirection, number>> = {
+  Yellow: 300,   // lemon lives at light-mid, not 500 (which goes gold)
+  Lime: 400,     // fresh lime is lighter than default 500
+  Orange: 400,   // tangerine is brighter than 500
+  Pink: 500,     // vivid pink peaks at 500
+};
+
 // Neon (Playful) chroma curve — higher saturation throughout
-const NEON_ACCENT_C = [0.02, 0.06, 0.12, 0.18, 0.22, 0.24, 0.22, 0.18, 0.14, 0.10];
+const NEON_ACCENT_C = [0.03, 0.08, 0.15, 0.22, 0.26, 0.28, 0.25, 0.20, 0.16, 0.12];
 
 // True-hue overrides for Playful/Neon to prevent drift
 const NEON_HUE_OVERRIDE: Partial<Record<ColorDirection, number>> = {
@@ -401,7 +410,10 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
   const { onDark, onLight, paper, textStrong, textMuted } = neutralScale;
 
   // ─── Detect luminance category of the anchor for directional logic ───
-  const anchorStep = MOOD_ANCHOR[mood];
+  // Neon mode: use per-direction anchor to preserve true hue identity
+  const anchorStep = (isNeon && NEON_ANCHOR_OVERRIDE[direction] !== undefined)
+    ? NEON_ANCHOR_OVERRIDE[direction]!
+    : MOOD_ANCHOR[mood];
   const anchorIdx = closestStepIdx(accentScale, anchorStep);
   const anchorBg = accentScale[anchorIdx].hex;
   const isHighLum = getLuminanceCategory(anchorBg) === "high";
