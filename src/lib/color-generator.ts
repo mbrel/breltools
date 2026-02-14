@@ -112,6 +112,14 @@ const NEON_ANCHOR_OVERRIDE: Partial<Record<ColorDirection, number>> = {
 // Neon (Playful) chroma curve — higher saturation throughout
 const NEON_ACCENT_C = [0.02, 0.06, 0.12, 0.18, 0.22, 0.24, 0.22, 0.18, 0.14, 0.10];
 
+// ↓ Add it HERE
+const HUE_CHROMA_FACTOR: Partial<Record<ColorDirection, number>> = {
+  Lime: 0.78,
+  Yellow: 0.82,
+  Pink: 0.90,
+  Red: 0.92,
+};
+
 // True-hue overrides for Playful/Neon to prevent drift
 const NEON_HUE_OVERRIDE: Partial<Record<ColorDirection, number>> = {
   Yellow: 98,   // lemon, not mustard
@@ -225,11 +233,13 @@ function generateAccentScale(
   lightnessShift: number,
   isNeutralDirection: boolean,
   isNeon: boolean = false,
+  direction: ColorDirection,
 ): ScaleStep[] {
   return ACCENT_STEPS.map((step, i) => {
     const L = clamp(ACCENT_L[i] + lightnessShift, 0.10, 0.99);
     const baseC = isNeon ? NEON_ACCENT_C[i] : ACCENT_C[i];
-    const C = isNeutralDirection ? 0.005 : baseC * chromaMultiplier;
+    const hueFactor = HUE_CHROMA_FACTOR[direction] ?? 1;
+    const C = isNeutralDirection ? 0.005 : baseC * chromaMultiplier * hueFactor;
     return { step, hex: oklchToHex(L, C, isNeutralDirection ? 0 : hue) };
   });
 }
@@ -404,7 +414,7 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
   const surfaceCap = SURFACE_CHROMA_CAP[mood];
   const lShift = MOOD_L_SHIFT[mood];
 
-  const accentScale = generateAccentScale(hue, chromaMult, lShift, isNeutralDirection, isNeon);
+  const accentScale = generateAccentScale(hue, chromaMult, lShift, isNeutralDirection, isNeon, direction);
   const tintScale = generateTintScale(hue, surfaceCap, isNeutralDirection);
   const neutralScale = generateNeutralScale(hue, isNeutralDirection);
 
