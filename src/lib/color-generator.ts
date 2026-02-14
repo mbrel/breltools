@@ -70,9 +70,9 @@ export const MOOD_RADIUS: Record<Mood, number> = {
 
 const ACCENT_CHROMA_MULT: Record<Mood, number> = {
   Serious: 0.85,
-  Calm: 0.95,
-  Bold: 1.05,
-  Playful: 1.10,
+  Calm: 0.90,
+  Bold: 1.12,
+  Playful: 1.20,
 };
 
 const SURFACE_CHROMA_CAP: Record<Mood, number> = {
@@ -84,8 +84,8 @@ const SURFACE_CHROMA_CAP: Record<Mood, number> = {
 
 // Mood lightness shift applied during scale generation
 const MOOD_L_SHIFT: Record<Mood, number> = {
-  Calm: 0.03,
-  Playful: 0.02,
+  Calm: 0.04,
+  Playful: 0.03,
   Bold: 0,
   Serious: -0.02,
 };
@@ -93,7 +93,7 @@ const MOOD_L_SHIFT: Record<Mood, number> = {
 // Mood anchor step for primary button (fractional = interpolate)
 const MOOD_ANCHOR: Record<Mood, number> = {
   Calm: 600,
-  Playful: 650,
+  Playful: 600,
   Bold: 700,
   Serious: 750,
 };
@@ -346,14 +346,32 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
   const textOnPrimaryHover = hoverResolved.fgHex;
   const textOnPrimaryPressed = pressedResolved.fgHex;
 
-  // ─── Secondary Button: accentTint-200 ───
-  const secondaryBg = tintScale[2].hex;
-  const textOnSecondary = pickForeground(secondaryBg, onDark, onLight);
-  const secondaryHover = tintScale[3].hex;
+  // ─── Secondary Button: accentTint-200, with strict contrast enforcement ───
+  let secondaryBg = tintScale[2].hex;
+  let textOnSecondary = pickForeground(secondaryBg, onDark, onLight);
+  // Enforce: if default doesn't pass, step through tint/accent scales
+  if (contrastRatio(textOnSecondary, secondaryBg) < 4.5) {
+    // Try lighter tint first
+    secondaryBg = tintScale[1].hex;
+    textOnSecondary = pickForeground(secondaryBg, onDark, onLight);
+    if (contrastRatio(textOnSecondary, secondaryBg) < 4.5) {
+      secondaryBg = tintScale[0].hex;
+      textOnSecondary = pickForeground(secondaryBg, onDark, onLight);
+    }
+  }
+  let secondaryHover = tintScale[3].hex;
+  let textOnSecondaryHover = pickForeground(secondaryHover, onDark, onLight);
+  if (contrastRatio(textOnSecondaryHover, secondaryHover) < 4.5) {
+    secondaryHover = tintScale[2].hex;
+    textOnSecondaryHover = pickForeground(secondaryHover, onDark, onLight);
+  }
   // Pressed: slightly darker — use accent-300 equivalent
-  const secondaryPressed = accentScale[3].hex;
-  const textOnSecondaryHover = pickForeground(secondaryHover, onDark, onLight);
-  const textOnSecondaryPressed = pickForeground(secondaryPressed, onDark, onLight);
+  let secondaryPressed = accentScale[3].hex;
+  let textOnSecondaryPressed = pickForeground(secondaryPressed, onDark, onLight);
+  if (contrastRatio(textOnSecondaryPressed, secondaryPressed) < 4.5) {
+    secondaryPressed = accentScale[2].hex;
+    textOnSecondaryPressed = pickForeground(secondaryPressed, onDark, onLight);
+  }
 
   // ─── Link: darkest accent passing 4.5:1 vs paper, starting at 700 ───
   let linkStep = findPassingStep(accentScale, paper, 7, "darker");
@@ -521,7 +539,8 @@ export const COLOR_DIRECTIONS: ColorDirection[] = [
 export const DIRECTION_SWATCHES: Record<ColorDirection, string> = (() => {
   const result: Partial<Record<ColorDirection, string>> = {};
   for (const d of COLOR_DIRECTIONS) {
-    result[d] = oklchToHex(0.58, d === "Neutral" ? 0.02 : 0.14, HUE_MAP[d]);
+    // Use accent-500 equivalent (L=0.68, mid chroma) — vibrant but not heavy
+    result[d] = oklchToHex(0.68, d === "Neutral" ? 0.02 : 0.16, HUE_MAP[d]);
   }
   return result as Record<ColorDirection, string>;
 })();
