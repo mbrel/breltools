@@ -94,8 +94,8 @@ const MOOD_L_SHIFT: Record<Mood, number> = {
 
 // Mood anchor step for primary button
 const MOOD_ANCHOR: Record<Mood, number> = {
-  Calm: 400,
-  Bold: 500,     // Bold = previous Playful
+  Calm: 350,
+  Bold: 600,     // Bold = previous Playful
   Playful: 500,  // Neon: default, overridden per-direction below
   Serious: 750,
 };
