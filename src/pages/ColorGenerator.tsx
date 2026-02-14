@@ -95,7 +95,7 @@ function PreviewCard({
       <div className="space-y-1.5">
         <span className="text-[11px] text-foreground/50 uppercase tracking-widest">Primary</span>
         <button
-          className="block px-5 text-sm font-medium transition-colors tracking-widest"
+          className="block px-5 text-sm font-medium transition-colors tracking-[0.02em]"
           style={{
             backgroundColor: palette.primary,
             color: palette.textOnPrimary,
@@ -127,7 +127,7 @@ function PreviewCard({
       <div className="space-y-1.5">
         <span className="text-[11px] text-foreground/50 uppercase tracking-widest">Secondary</span>
         <button
-          className="block px-5 text-sm font-medium transition-colors"
+          className="block px-5 text-sm font-medium transition-colors tracking-[0.02em]"
           style={{
             backgroundColor: palette.secondary,
             color: palette.textOnSecondary,
@@ -159,7 +159,7 @@ function PreviewCard({
       <div className="space-y-1.5">
         <span className="text-[11px] text-foreground/50 uppercase tracking-widest">Tertiary</span>
         <button
-          className="block px-5 text-sm font-medium transition-colors bg-transparent"
+          className="block px-5 text-sm font-medium transition-colors bg-transparent tracking-[0.02em]"
           style={{
             color: palette.tertiary,
             border: `1px solid ${palette.tertiaryBorder}`,
