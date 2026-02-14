@@ -64,7 +64,7 @@ const HUE_MAP: Record<ColorDirection, number> = {
 export const MOOD_RADIUS: Record<Mood, number> = {
   Serious: 8,
   Calm: 12,
-  Bold: 14,
+  Bold: 16,    // Bold now mirrors previous Playful
   Playful: 16,
 };
 
@@ -72,31 +72,42 @@ export const MOOD_RADIUS: Record<Mood, number> = {
 const ACCENT_CHROMA_MULT: Record<Mood, number> = {
   Serious: 0.85,
   Calm: 0.82,
-  Bold: 1.12,
-  Playful: 1.25,
+  Bold: 1.25,    // Bold = previous Playful
+  Playful: 1.50, // Neon: very high chroma
 };
 
 const SURFACE_CHROMA_CAP: Record<Mood, number> = {
   Serious: 0.012,
   Calm: 0.014,
-  Bold: 0.022,
-  Playful: 0.025,
+  Bold: 0.025,   // Bold = previous Playful
+  Playful: 0.032, // Neon: vibrant surfaces
 };
 
 // Mood lightness shift applied during scale generation
 const MOOD_L_SHIFT: Record<Mood, number> = {
   Calm: 0.06,
-  Playful: 0.04,
-  Bold: 0,
+  Bold: 0.04,    // Bold = previous Playful
+  Playful: 0.0,  // Neon: no shift, stay at true mid luminance
   Serious: -0.02,
 };
 
 // Mood anchor step for primary button
 const MOOD_ANCHOR: Record<Mood, number> = {
   Calm: 400,
-  Playful: 500,
-  Bold: 700,
+  Bold: 500,     // Bold = previous Playful
+  Playful: 500,  // Neon: mid-range anchor
   Serious: 750,
+};
+
+// Neon (Playful) chroma curve — higher saturation throughout
+const NEON_ACCENT_C = [0.02, 0.06, 0.12, 0.18, 0.22, 0.24, 0.22, 0.18, 0.14, 0.10];
+
+// True-hue overrides for Playful/Neon to prevent drift
+const NEON_HUE_OVERRIDE: Partial<Record<ColorDirection, number>> = {
+  Yellow: 98,   // lemon, not mustard
+  Lime: 138,    // fresh lime, not olive
+  Pink: 355,    // vivid pink, not dusty rose
+  Orange: 55,   // tangerine, not brown
 };
 
 // Rebalanced accent scale (OKLCH L values)
@@ -203,10 +214,12 @@ function generateAccentScale(
   chromaMultiplier: number,
   lightnessShift: number,
   isNeutralDirection: boolean,
+  isNeon: boolean = false,
 ): ScaleStep[] {
   return ACCENT_STEPS.map((step, i) => {
     const L = clamp(ACCENT_L[i] + lightnessShift, 0.10, 0.99);
-    const C = isNeutralDirection ? 0.005 : ACCENT_C[i] * chromaMultiplier;
+    const baseC = isNeon ? NEON_ACCENT_C[i] : ACCENT_C[i];
+    const C = isNeutralDirection ? 0.005 : baseC * chromaMultiplier;
     return { step, hex: oklchToHex(L, C, isNeutralDirection ? 0 : hue) };
   });
 }
@@ -370,13 +383,18 @@ function findPassingStep(
 // ─── Main Generator ───
 
 export function generatePalette(mood: Mood, direction: ColorDirection): Palette {
-  const hue = HUE_MAP[direction];
+  const isNeon = mood === "Playful";
+  const baseHue = HUE_MAP[direction];
+  // Apply true-hue overrides for Neon mode
+  const hue = (isNeon && NEON_HUE_OVERRIDE[direction] !== undefined)
+    ? NEON_HUE_OVERRIDE[direction]!
+    : baseHue;
   const isNeutralDirection = direction === "Neutral";
   const chromaMult = ACCENT_CHROMA_MULT[mood];
   const surfaceCap = SURFACE_CHROMA_CAP[mood];
   const lShift = MOOD_L_SHIFT[mood];
 
-  const accentScale = generateAccentScale(hue, chromaMult, lShift, isNeutralDirection);
+  const accentScale = generateAccentScale(hue, chromaMult, lShift, isNeutralDirection, isNeon);
   const tintScale = generateTintScale(hue, surfaceCap, isNeutralDirection);
   const neutralScale = generateNeutralScale(hue, isNeutralDirection);
 
