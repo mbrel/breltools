@@ -279,14 +279,14 @@ const ColorGenerator = () => {
             <nav className="flex gap-4">
               <NavLink
                 to="/"
-                className="text-sm text-foreground/65 hover:text-foreground transition-colors"
+                className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
                 activeClassName="text-foreground"
               >
                 PX → Tailwind
               </NavLink>
               <NavLink
                 to="/color-generator"
-                className="text-sm text-foreground/65 hover:text-foreground transition-colors"
+                className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
                 activeClassName="text-foreground"
               >
                 Color Generator
