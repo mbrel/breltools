@@ -1,5 +1,5 @@
-// ─── OKLCH-Based Color Generation Engine (v2) ───
-// Rebalanced lightness curve, mood-based anchor, light-first contrast
+// ─── OKLCH-Based Color Generation Engine (v3) ───
+// Luminance-aware accessibility, true-yellow fix, neutral grayscale fix
 
 export type Mood = "Calm" | "Bold" | "Playful" | "Serious";
 export type ColorDirection =
@@ -57,7 +57,7 @@ export interface Palette {
 // ─── Constants ───
 
 const HUE_MAP: Record<ColorDirection, number> = {
-  Blue: 250, Teal: 195, Green: 155, Lime: 130, Yellow: 95,
+  Blue: 250, Teal: 195, Green: 155, Lime: 130, Yellow: 102,
   Orange: 60, Red: 25, Pink: 350, Purple: 300, Neutral: 0,
 };
 
@@ -68,37 +68,38 @@ export const MOOD_RADIUS: Record<Mood, number> = {
   Playful: 16,
 };
 
+// Mood chroma multiplier
 const ACCENT_CHROMA_MULT: Record<Mood, number> = {
   Serious: 0.85,
-  Calm: 0.90,
+  Calm: 0.82,
   Bold: 1.12,
-  Playful: 1.20,
+  Playful: 1.25,
 };
 
 const SURFACE_CHROMA_CAP: Record<Mood, number> = {
   Serious: 0.012,
-  Calm: 0.018,
+  Calm: 0.014,
   Bold: 0.022,
-  Playful: 0.022,
+  Playful: 0.025,
 };
 
 // Mood lightness shift applied during scale generation
 const MOOD_L_SHIFT: Record<Mood, number> = {
-  Calm: 0.04,
-  Playful: 0.03,
+  Calm: 0.06,
+  Playful: 0.04,
   Bold: 0,
   Serious: -0.02,
 };
 
-// Mood anchor step for primary button (fractional = interpolate)
+// Mood anchor step for primary button
 const MOOD_ANCHOR: Record<Mood, number> = {
-  Calm: 600,
-  Playful: 600,
+  Calm: 400,
+  Playful: 500,
   Bold: 700,
   Serious: 750,
 };
 
-// Rebalanced accent scale (OKLCH L values) — 600-700 is medium, not dark
+// Rebalanced accent scale (OKLCH L values)
 const ACCENT_L = [0.97, 0.94, 0.90, 0.84, 0.76, 0.68, 0.60, 0.52, 0.42, 0.32];
 const ACCENT_C = [0.01, 0.03, 0.06, 0.10, 0.14, 0.16, 0.15, 0.13, 0.10, 0.08];
 const ACCENT_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900];
@@ -171,6 +172,10 @@ function relativeLuminance(r: number, g: number, b: number): number {
   return 0.2126 * srgb[0] + 0.7152 * srgb[1] + 0.0722 * srgb[2];
 }
 
+function hexLuminance(hex: string): number {
+  return relativeLuminance(...parseHex(hex));
+}
+
 function contrastRatio(hex1: string, hex2: string): number {
   const l1 = relativeLuminance(...parseHex(hex1));
   const l2 = relativeLuminance(...parseHex(hex2));
@@ -179,49 +184,104 @@ function contrastRatio(hex1: string, hex2: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+// ─── Luminance Category ───
+// Dynamically determines how to handle text on a given background
+
+type LuminanceCategory = "dark" | "mid" | "high";
+
+function getLuminanceCategory(bgHex: string): LuminanceCategory {
+  const lum = hexLuminance(bgHex);
+  if (lum < 0.15) return "dark";
+  if (lum > 0.35) return "high";
+  return "mid";
+}
+
 // ─── Scale Generators ───
 
-function generateAccentScale(hue: number, chromaMultiplier: number, lightnessShift: number): ScaleStep[] {
+function generateAccentScale(
+  hue: number,
+  chromaMultiplier: number,
+  lightnessShift: number,
+  isNeutralDirection: boolean,
+): ScaleStep[] {
   return ACCENT_STEPS.map((step, i) => {
     const L = clamp(ACCENT_L[i] + lightnessShift, 0.10, 0.99);
-    const C = ACCENT_C[i] * chromaMultiplier;
-    return { step, hex: oklchToHex(L, C, hue) };
+    const C = isNeutralDirection ? 0.005 : ACCENT_C[i] * chromaMultiplier;
+    return { step, hex: oklchToHex(L, C, isNeutralDirection ? 0 : hue) };
   });
 }
 
-function generateTintScale(hue: number, chromaCap: number): ScaleStep[] {
+function generateTintScale(
+  hue: number,
+  chromaCap: number,
+  isNeutralDirection: boolean,
+): ScaleStep[] {
   return TINT_STEPS.map((step, i) => ({
     step,
-    hex: oklchToHex(TINT_L[i], Math.min(TINT_C[i], chromaCap), hue),
+    hex: oklchToHex(
+      TINT_L[i],
+      isNeutralDirection ? 0.002 : Math.min(TINT_C[i], chromaCap),
+      isNeutralDirection ? 0 : hue,
+    ),
   }));
 }
 
-function generateNeutralScale(hue: number): NeutralScale {
-  const isNeutral = hue === 0;
-  const nc = isNeutral ? 0.003 : 0.008;
+function generateNeutralScale(hue: number, isNeutralDirection: boolean): NeutralScale {
+  if (isNeutralDirection) {
+    // Pure grayscale — zero chroma, no hue inheritance
+    return {
+      paper: oklchToHex(0.965, 0, 0),
+      surface: oklchToHex(0.985, 0, 0),
+      textStrong: oklchToHex(0.20, 0, 0),
+      textMuted: oklchToHex(0.40, 0, 0),
+      onDark: oklchToHex(0.96, 0, 0),
+      onLight: oklchToHex(0.18, 0, 0),
+    };
+  }
+  const nc = 0.008;
   return {
     paper: oklchToHex(0.965, nc, hue),
     surface: oklchToHex(0.985, nc * 0.5, hue),
-    textStrong: oklchToHex(0.20, isNeutral ? 0 : 0.012, hue),
-    textMuted: oklchToHex(0.40, isNeutral ? 0 : 0.010, hue),
+    textStrong: oklchToHex(0.20, 0.012, hue),
+    textMuted: oklchToHex(0.40, 0.010, hue),
     onDark: oklchToHex(0.96, nc * 0.6, hue),
-    onLight: oklchToHex(0.18, isNeutral ? 0 : 0.015, hue),
+    onLight: oklchToHex(0.18, 0.015, hue),
   };
 }
 
 // ─── Contrast Helpers ───
 
+/**
+ * Luminance-aware foreground selection.
+ * For high-luminance backgrounds: always prefer onLight (dark text).
+ * For dark backgrounds: always prefer onDark (light text).
+ * For mid: pick best.
+ */
 function pickForeground(bg: string, onDark: string, onLight: string): string {
+  const cat = getLuminanceCategory(bg);
+
+  if (cat === "high") {
+    // High luminance bg → always dark text
+    if (contrastRatio(onLight, bg) >= 4.5) return onLight;
+    // fallback
+    return contrastRatio(onLight, bg) >= contrastRatio(onDark, bg) ? onLight : onDark;
+  }
+
+  if (cat === "dark") {
+    // Dark bg → always light text
+    if (contrastRatio(onDark, bg) >= 4.5) return onDark;
+    return contrastRatio(onDark, bg) >= contrastRatio(onLight, bg) ? onDark : onLight;
+  }
+
+  // Mid: pick whichever passes, prefer onDark
   const crDark = contrastRatio(onDark, bg);
   const crLight = contrastRatio(onLight, bg);
-
   if (crDark >= 4.5 && crLight >= 4.5) return onDark;
   if (crDark >= 4.5) return onDark;
   if (crLight >= 4.5) return onLight;
   return crDark >= crLight ? onDark : onLight;
 }
 
-/** Interpolate hex between two scale steps. t=0 returns a, t=1 returns b. */
 function interpolateHex(a: string, b: string, t: number): string {
   const [r1, g1, b1] = parseHex(a);
   const [r2, g2, b2] = parseHex(b);
@@ -230,13 +290,10 @@ function interpolateHex(a: string, b: string, t: number): string {
   return `#${hex(lerp(r1, r2))}${hex(lerp(g1, g2))}${hex(lerp(b1, b2))}`.toUpperCase();
 }
 
-/** Get hex from accent scale at a possibly fractional step (e.g. 650 interpolates between 600 and 700). */
 function getAccentAtStep(scale: ScaleStep[], targetStep: number): string {
-  // Exact match
   const exact = scale.find((s) => s.step === targetStep);
   if (exact) return exact.hex;
 
-  // Interpolate
   for (let i = 0; i < scale.length - 1; i++) {
     if (scale[i].step <= targetStep && scale[i + 1].step >= targetStep) {
       const t = (targetStep - scale[i].step) / (scale[i + 1].step - scale[i].step);
@@ -246,7 +303,6 @@ function getAccentAtStep(scale: ScaleStep[], targetStep: number): string {
   return scale[scale.length - 1].hex;
 }
 
-/** Get the index of the closest step at or above the target. */
 function closestStepIdx(scale: ScaleStep[], targetStep: number): number {
   for (let i = 0; i < scale.length; i++) {
     if (scale[i].step >= targetStep) return i;
@@ -255,46 +311,46 @@ function closestStepIdx(scale: ScaleStep[], targetStep: number): number {
 }
 
 /**
- * Light-first contrast resolution for primary button.
- * Try lighter first, then darker, re-running foreground selection each time.
+ * Resolve button background with strict accessibility.
+ * For high-luminance accents: hover darkens (not lightens).
+ * Re-runs foreground selection after every bg adjustment.
  */
 function resolveButtonBg(
   scale: ScaleStep[],
   startIdx: number,
   onDark: string,
   onLight: string,
+  preferDarkerHover: boolean,
 ): { bgHex: string; fgHex: string; idx: number } {
-  // Check start
   const startBg = scale[startIdx].hex;
   const startFg = pickForeground(startBg, onDark, onLight);
   if (contrastRatio(startFg, startBg) >= 4.5) {
     return { bgHex: startBg, fgHex: startFg, idx: startIdx };
   }
 
-  // Try lighter first (lower indices), then darker
+  // Search order depends on luminance category
   const maxReach = scale.length;
   for (let delta = 1; delta < maxReach; delta++) {
-    // Lighter
-    const lighterIdx = startIdx - delta;
-    if (lighterIdx >= 0) {
-      const bg = scale[lighterIdx].hex;
+    // For high-luminance: try darker first; otherwise lighter first
+    const firstIdx = preferDarkerHover ? startIdx + delta : startIdx - delta;
+    const secondIdx = preferDarkerHover ? startIdx - delta : startIdx + delta;
+
+    if (firstIdx >= 0 && firstIdx < scale.length) {
+      const bg = scale[firstIdx].hex;
       const fg = pickForeground(bg, onDark, onLight);
       if (contrastRatio(fg, bg) >= 4.5) {
-        return { bgHex: bg, fgHex: fg, idx: lighterIdx };
+        return { bgHex: bg, fgHex: fg, idx: firstIdx };
       }
     }
-    // Darker
-    const darkerIdx = startIdx + delta;
-    if (darkerIdx < scale.length) {
-      const bg = scale[darkerIdx].hex;
+    if (secondIdx >= 0 && secondIdx < scale.length) {
+      const bg = scale[secondIdx].hex;
       const fg = pickForeground(bg, onDark, onLight);
       if (contrastRatio(fg, bg) >= 4.5) {
-        return { bgHex: bg, fgHex: fg, idx: darkerIdx };
+        return { bgHex: bg, fgHex: fg, idx: secondIdx };
       }
     }
   }
 
-  // Fallback
   return { bgHex: startBg, fgHex: startFg, idx: startIdx };
 }
 
@@ -315,43 +371,43 @@ function findPassingStep(
 
 export function generatePalette(mood: Mood, direction: ColorDirection): Palette {
   const hue = HUE_MAP[direction];
+  const isNeutralDirection = direction === "Neutral";
   const chromaMult = ACCENT_CHROMA_MULT[mood];
   const surfaceCap = SURFACE_CHROMA_CAP[mood];
   const lShift = MOOD_L_SHIFT[mood];
 
-  const accentScale = generateAccentScale(hue, chromaMult, lShift);
-  const tintScale = generateTintScale(hue, surfaceCap);
-  const neutralScale = generateNeutralScale(hue);
+  const accentScale = generateAccentScale(hue, chromaMult, lShift, isNeutralDirection);
+  const tintScale = generateTintScale(hue, surfaceCap, isNeutralDirection);
+  const neutralScale = generateNeutralScale(hue, isNeutralDirection);
 
   const { onDark, onLight, paper, textStrong, textMuted } = neutralScale;
 
-  // ─── Primary Button: mood-based anchor with light-first resolution ───
+  // ─── Detect luminance category of the anchor for directional logic ───
   const anchorStep = MOOD_ANCHOR[mood];
   const anchorIdx = closestStepIdx(accentScale, anchorStep);
+  const anchorBg = accentScale[anchorIdx].hex;
+  const isHighLum = getLuminanceCategory(anchorBg) === "high";
 
-  // If anchor is fractional (e.g. 650), we use the interpolated color as a virtual step
-  // but for state stepping we use the closest real index
-  const resolved = resolveButtonBg(accentScale, anchorIdx, onDark, onLight);
+  // ─── Primary Button ───
+  const resolved = resolveButtonBg(accentScale, anchorIdx, onDark, onLight, isHighLum);
   const primaryIdx = resolved.idx;
   const primaryBg = resolved.bgHex;
   const textOnPrimary = resolved.fgHex;
 
-  // Hover and Pressed: resolve with contrast validation too
+  // Hover/Pressed: for high-luminance accents, darken; otherwise darken too
   const hoverIdx = Math.min(primaryIdx + 1, accentScale.length - 1);
   const pressedIdx = Math.min(primaryIdx + 2, accentScale.length - 1);
-  const hoverResolved = resolveButtonBg(accentScale, hoverIdx, onDark, onLight);
-  const pressedResolved = resolveButtonBg(accentScale, pressedIdx, onDark, onLight);
+  const hoverResolved = resolveButtonBg(accentScale, hoverIdx, onDark, onLight, isHighLum);
+  const pressedResolved = resolveButtonBg(accentScale, pressedIdx, onDark, onLight, isHighLum);
   const primaryHover = hoverResolved.bgHex;
   const primaryPressed = pressedResolved.bgHex;
   const textOnPrimaryHover = hoverResolved.fgHex;
   const textOnPrimaryPressed = pressedResolved.fgHex;
 
-  // ─── Secondary Button: accentTint-200, with strict contrast enforcement ───
+  // ─── Secondary Button ───
   let secondaryBg = tintScale[2].hex;
   let textOnSecondary = pickForeground(secondaryBg, onDark, onLight);
-  // Enforce: if default doesn't pass, step through tint/accent scales
   if (contrastRatio(textOnSecondary, secondaryBg) < 4.5) {
-    // Try lighter tint first
     secondaryBg = tintScale[1].hex;
     textOnSecondary = pickForeground(secondaryBg, onDark, onLight);
     if (contrastRatio(textOnSecondary, secondaryBg) < 4.5) {
@@ -365,7 +421,6 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
     secondaryHover = tintScale[2].hex;
     textOnSecondaryHover = pickForeground(secondaryHover, onDark, onLight);
   }
-  // Pressed: slightly darker — use accent-300 equivalent
   let secondaryPressed = accentScale[3].hex;
   let textOnSecondaryPressed = pickForeground(secondaryPressed, onDark, onLight);
   if (contrastRatio(textOnSecondaryPressed, secondaryPressed) < 4.5) {
@@ -373,32 +428,38 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
     textOnSecondaryPressed = pickForeground(secondaryPressed, onDark, onLight);
   }
 
-  // ─── Link: darkest accent passing 4.5:1 vs paper, starting at 700 ───
-  let linkStep = findPassingStep(accentScale, paper, 7, "darker");
+  // ─── Link: darkest accent passing 4.5:1 vs paper ───
+  // For high-luminance hues, start searching from 800+ to ensure dark enough links
+  const linkSearchStart = isHighLum ? 8 : 7;
+  let linkStep = findPassingStep(accentScale, paper, linkSearchStart, "darker");
+  if (!linkStep) linkStep = findPassingStep(accentScale, paper, 7, "darker");
   if (!linkStep) linkStep = accentScale[accentScale.length - 1];
   const linkHex = linkStep.hex;
   const linkStepIdx = accentScale.findIndex((s) => s.step === linkStep!.step);
   const linkHoverIdx = Math.min(linkStepIdx + 1, accentScale.length - 1);
   const linkHoverHex = accentScale[linkHoverIdx].hex;
 
-  // ─── Tertiary: transparent bg, border = accent-300, text = linkText ───
+  // Validate link hover also passes vs paper
+  let finalLinkHover = linkHoverHex;
+  if (contrastRatio(finalLinkHover, paper) < 4.5) {
+    finalLinkHover = linkHex; // fallback to same as default
+  }
+
+  // ─── Tertiary ───
   const tertiaryBorder = accentScale[3].hex;
   const tertiaryHoverBg = tintScale[1].hex;
   const tertiaryActiveBg = tintScale[2].hex;
 
-  // Validate tertiary text across all backgrounds, darken if needed
   let tertiaryText = linkHex;
-  // Check vs paper
+  // Strict: validate vs paper, hover bg, active bg; darken or lighten bg as needed
   if (contrastRatio(tertiaryText, paper) < 4.5) {
     const passing = findPassingStep(accentScale, paper, 7, "darker");
     if (passing) tertiaryText = passing.hex;
   }
-  // Check vs hover bg
   if (contrastRatio(tertiaryText, tertiaryHoverBg) < 4.5) {
     const passing = findPassingStep(accentScale, tertiaryHoverBg, 8, "darker");
     if (passing) tertiaryText = passing.hex;
   }
-  // Check vs active bg
   if (contrastRatio(tertiaryText, tertiaryActiveBg) < 4.5) {
     const passing = findPassingStep(accentScale, tertiaryActiveBg, 8, "darker");
     if (passing) tertiaryText = passing.hex;
@@ -408,10 +469,8 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
   const bannerBg = tintScale[0].hex;
   const bannerBorder = tintScale[2].hex;
   const bannerTitle = textStrong;
-  // Ensure banner body text passes contrast vs banner bg
   let bannerBody = textMuted;
   if (contrastRatio(bannerBody, bannerBg) < 4.5) {
-    // Use textStrong as fallback if textMuted doesn't pass
     bannerBody = textStrong;
   }
 
@@ -430,7 +489,7 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
     tertiaryHoverBg,
     tertiaryActiveBg,
     link: linkHex,
-    linkHover: linkHoverHex,
+    linkHover: finalLinkHover,
     bannerBg,
     bannerBorder,
     bannerTitle,
@@ -539,7 +598,7 @@ export const COLOR_DIRECTIONS: ColorDirection[] = [
 export const DIRECTION_SWATCHES: Record<ColorDirection, string> = (() => {
   const result: Partial<Record<ColorDirection, string>> = {};
   for (const d of COLOR_DIRECTIONS) {
-    // Use accent-500 equivalent (L=0.68, mid chroma) — vibrant but not heavy
+    // accent-500 equivalent (L=0.68), vibrant mid-range
     result[d] = oklchToHex(0.68, d === "Neutral" ? 0.02 : 0.16, HUE_MAP[d]);
   }
   return result as Record<ColorDirection, string>;
