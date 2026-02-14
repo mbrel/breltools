@@ -7,6 +7,7 @@ import {
   type Mood,
   type ColorDirection,
   type Palette,
+  type PaletteColor,
   generatePalette,
   getPaletteColors,
   checkAllContrast,
@@ -15,6 +16,224 @@ import {
   COLOR_DIRECTIONS,
   DIRECTION_SWATCHES,
 } from "@/lib/color-generator";
+
+// ─── Sub-components ───
+
+function PaletteSection({
+  title,
+  colors,
+  radiusPx,
+  copiedIdx,
+  offset,
+  onCopy,
+}: {
+  title: string;
+  colors: PaletteColor[];
+  radiusPx: string;
+  copiedIdx: number | null;
+  offset: number;
+  onCopy: (hex: string, idx: number) => void;
+}) {
+  return (
+    <div className="space-y-3">
+      <span className="text-[13px] font-medium uppercase tracking-widest text-foreground/65">
+        {title}
+      </span>
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+        {colors.map((c, i) => {
+          const globalIdx = offset + i;
+          return (
+            <div key={c.label} className="space-y-1">
+              <div
+                className="w-full"
+                style={{
+                  height: "48px",
+                  backgroundColor: c.hex,
+                  border: "1px solid hsl(var(--foreground) / 0.1)",
+                  borderRadius: radiusPx,
+                }}
+              />
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-[12px] text-foreground">{c.label}</p>
+                  <p className="font-mono text-[11px] text-foreground/65">{c.hex}</p>
+                </div>
+                <button
+                  onClick={() => onCopy(c.hex, globalIdx)}
+                  className="text-foreground/75 hover:text-foreground transition-colors p-0.5"
+                  title="Copy"
+                >
+                  {copiedIdx === globalIdx ? <Check size={14} /> : <Copy size={14} />}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function PreviewCard({
+  palette,
+  radiusPx,
+}: {
+  palette: Palette;
+  radiusPx: string;
+}) {
+  return (
+    <div
+      className="p-6 space-y-5"
+      style={{
+        fontFamily: "'Inter', sans-serif",
+        backgroundColor: palette.neutralScale.surface,
+        border: "1px solid hsl(var(--foreground) / 0.1)",
+        borderRadius: radiusPx,
+      }}
+    >
+      {/* Primary button */}
+      <div className="space-y-1.5">
+        <span className="text-[11px] text-foreground/50 uppercase tracking-widest">Primary</span>
+        <button
+          className="block px-5 text-sm font-medium transition-colors"
+          style={{
+            backgroundColor: palette.primary,
+            color: palette.textOnPrimary,
+            borderRadius: radiusPx,
+            height: "44px",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = palette.primaryHover;
+            e.currentTarget.style.color = palette.textOnPrimaryHover;
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = palette.primary;
+            e.currentTarget.style.color = palette.textOnPrimary;
+          }}
+          onMouseDown={(e) => {
+            e.currentTarget.style.backgroundColor = palette.primaryPressed;
+            e.currentTarget.style.color = palette.textOnPrimaryPressed;
+          }}
+          onMouseUp={(e) => {
+            e.currentTarget.style.backgroundColor = palette.primaryHover;
+            e.currentTarget.style.color = palette.textOnPrimaryHover;
+          }}
+        >
+          Primary Button
+        </button>
+      </div>
+
+      {/* Secondary button */}
+      <div className="space-y-1.5">
+        <span className="text-[11px] text-foreground/50 uppercase tracking-widest">Secondary</span>
+        <button
+          className="block px-5 text-sm font-medium transition-colors"
+          style={{
+            backgroundColor: palette.secondary,
+            color: palette.textOnSecondary,
+            borderRadius: radiusPx,
+            height: "44px",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = palette.secondaryHover;
+            e.currentTarget.style.color = palette.textOnSecondaryHover;
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = palette.secondary;
+            e.currentTarget.style.color = palette.textOnSecondary;
+          }}
+          onMouseDown={(e) => {
+            e.currentTarget.style.backgroundColor = palette.secondaryPressed;
+            e.currentTarget.style.color = palette.textOnSecondaryPressed;
+          }}
+          onMouseUp={(e) => {
+            e.currentTarget.style.backgroundColor = palette.secondaryHover;
+            e.currentTarget.style.color = palette.textOnSecondaryHover;
+          }}
+        >
+          Secondary Button
+        </button>
+      </div>
+
+      {/* Tertiary button */}
+      <div className="space-y-1.5">
+        <span className="text-[11px] text-foreground/50 uppercase tracking-widest">Tertiary</span>
+        <button
+          className="block px-5 text-sm font-medium transition-colors bg-transparent"
+          style={{
+            color: palette.tertiary,
+            border: `1px solid ${palette.tertiaryBorder}`,
+            borderRadius: radiusPx,
+            height: "44px",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = palette.tertiaryHoverBg;
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = "transparent";
+          }}
+          onMouseDown={(e) => {
+            e.currentTarget.style.backgroundColor = palette.tertiaryActiveBg;
+          }}
+          onMouseUp={(e) => {
+            e.currentTarget.style.backgroundColor = palette.tertiaryHoverBg;
+          }}
+        >
+          Tertiary Button
+        </button>
+      </div>
+
+      {/* Link */}
+      <div className="space-y-1.5">
+        <span className="text-[11px] text-foreground/50 uppercase tracking-widest">Link</span>
+        <a
+          href="#"
+          onClick={(e) => e.preventDefault()}
+          className="block text-sm underline underline-offset-2 transition-colors"
+          style={{ color: palette.link }}
+          onMouseEnter={(e) => (e.currentTarget.style.color = palette.linkHover)}
+          onMouseLeave={(e) => (e.currentTarget.style.color = palette.link)}
+        >
+          Linked text example
+        </a>
+      </div>
+
+      {/* Banner */}
+      <div className="space-y-1.5">
+        <span className="text-[11px] text-foreground/50 uppercase tracking-widest">Banner</span>
+        <div
+          className="px-4 py-3 space-y-1"
+          style={{
+            backgroundColor: palette.bannerBg,
+            border: `1px solid ${palette.bannerBorder}`,
+            borderRadius: radiusPx,
+          }}
+        >
+          <p className="text-sm font-medium" style={{ color: palette.bannerTitle }}>
+            Information banner
+          </p>
+          <p className="text-[13px]" style={{ color: palette.bannerBody }}>
+            A short description text goes here explaining something useful.
+          </p>
+          <button
+            className="mt-1 px-3 py-1 text-[12px] font-medium transition-colors"
+            style={{
+              backgroundColor: palette.primary,
+              color: palette.textOnPrimary,
+              borderRadius: radiusPx,
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = palette.primaryHover)}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = palette.primary)}
+          >
+            Action
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Main Page ───
 
 const ColorGenerator = () => {
   const [mood, setMood] = useState<Mood>("Calm");
@@ -39,8 +258,20 @@ const ColorGenerator = () => {
   const radius = MOOD_RADIUS[activeMood];
   const radiusPx = `${radius}px`;
 
+  // Group palette colors by group
+  const groups: { title: string; colors: PaletteColor[]; offset: number }[] = [];
+  let offset = 0;
+  const groupOrder = ["Accent Scale", "Tint Scale", "Neutral", "Tokens"];
+  for (const groupName of groupOrder) {
+    const items = paletteColors.filter((c) => c.group === groupName);
+    if (items.length > 0) {
+      groups.push({ title: groupName, colors: items, offset });
+      offset += items.length;
+    }
+  }
+
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: "#F7F7F5" }}>
+    <div className="min-h-screen flex flex-col" style={{ backgroundColor: palette.neutralScale.paper }}>
       <main className="flex-1">
         <div className="mx-auto max-w-[1200px] px-6 md:px-12 lg:px-24 py-16 sm:py-24">
           {/* Top menu */}
@@ -118,10 +349,13 @@ const ColorGenerator = () => {
                       <div
                         className={`w-[44px] h-[44px] rounded-lg transition-all ${
                           direction === d
-                            ? "ring-2 ring-foreground ring-offset-2 ring-offset-[#F7F7F5]"
+                            ? "ring-2 ring-foreground ring-offset-2"
                             : "hover:scale-105"
                         }`}
-                        style={{ backgroundColor: DIRECTION_SWATCHES[d] }}
+                        style={{
+                          backgroundColor: DIRECTION_SWATCHES[d],
+                          // Use paper-like offset color
+                        }}
                       />
                       <span className={`text-[11px] transition-colors ${
                         direction === d ? "text-foreground font-medium" : "text-foreground/50"
@@ -160,132 +394,7 @@ const ColorGenerator = () => {
                     </span>
                   )}
                 </div>
-
-                {/* Preview card */}
-                <div
-                  className="p-6 space-y-5"
-                  style={{
-                    fontFamily: "'Inter', sans-serif",
-                    backgroundColor: "#FFFFFF",
-                    border: "1px solid hsl(var(--foreground) / 0.1)",
-                    borderRadius: radiusPx,
-                    "--cg-primary": palette.primary,
-                    "--cg-primary-hover": palette.primaryHover,
-                    "--cg-primary-pressed": palette.primaryPressed,
-                    "--cg-secondary": palette.secondary,
-                    "--cg-secondary-hover": palette.secondaryHover,
-                    "--cg-tertiary": palette.tertiary,
-                    "--cg-link": palette.link,
-                    "--cg-link-hover": palette.linkHover,
-                    "--cg-banner-bg": palette.bannerBg,
-                    "--cg-banner-border": palette.bannerBorder,
-                    "--cg-text-on-primary": palette.textOnPrimary,
-                    "--cg-text-on-secondary": palette.textOnSecondary,
-                    "--cg-text-on-banner": palette.textOnBanner,
-                  } as React.CSSProperties}
-                >
-                  {/* Primary button */}
-                  <div className="space-y-1.5">
-                    <span className="text-[11px] text-foreground/50 uppercase tracking-widest">Primary</span>
-                    <button
-                      className="block px-5 text-sm font-medium transition-colors"
-                      style={{
-                        backgroundColor: "var(--cg-primary)",
-                        color: "var(--cg-text-on-primary)",
-                        borderRadius: radiusPx,
-                        height: "44px",
-                      }}
-                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--cg-primary-hover)")}
-                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--cg-primary)")}
-                      onMouseDown={(e) => (e.currentTarget.style.backgroundColor = "var(--cg-primary-pressed)")}
-                      onMouseUp={(e) => (e.currentTarget.style.backgroundColor = "var(--cg-primary-hover)")}
-                    >
-                      Primary Button
-                    </button>
-                  </div>
-
-                  {/* Secondary button */}
-                  <div className="space-y-1.5">
-                    <span className="text-[11px] text-foreground/50 uppercase tracking-widest">Secondary</span>
-                    <button
-                      className="block px-5 text-sm font-medium transition-colors"
-                      style={{
-                        backgroundColor: "var(--cg-secondary)",
-                        color: "var(--cg-text-on-secondary)",
-                        borderRadius: radiusPx,
-                        height: "44px",
-                      }}
-                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--cg-secondary-hover)")}
-                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--cg-secondary)")}
-                    >
-                      Secondary Button
-                    </button>
-                  </div>
-
-                  {/* Tertiary button */}
-                  <div className="space-y-1.5">
-                    <span className="text-[11px] text-foreground/50 uppercase tracking-widest">Tertiary</span>
-                    <button
-                      className="block px-5 text-sm font-medium transition-colors bg-transparent"
-                      style={{
-                        color: "var(--cg-primary)",
-                        borderRadius: radiusPx,
-                        height: "44px",
-                      }}
-                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--cg-tertiary)")}
-                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
-                    >
-                      Tertiary Button
-                    </button>
-                  </div>
-
-                  {/* Link */}
-                  <div className="space-y-1.5">
-                    <span className="text-[11px] text-foreground/50 uppercase tracking-widest">Link</span>
-                    <a
-                      href="#"
-                      onClick={(e) => e.preventDefault()}
-                      className="block text-sm underline underline-offset-2 transition-colors"
-                      style={{ color: "var(--cg-link)" }}
-                      onMouseEnter={(e) => (e.currentTarget.style.color = "var(--cg-link-hover)")}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = "var(--cg-link)")}
-                    >
-                      Linked text example
-                    </a>
-                  </div>
-
-                  {/* Banner */}
-                  <div className="space-y-1.5">
-                    <span className="text-[11px] text-foreground/50 uppercase tracking-widest">Banner</span>
-                    <div
-                      className="px-4 py-3 space-y-1"
-                      style={{
-                        backgroundColor: "var(--cg-banner-bg)",
-                        border: `1px solid var(--cg-banner-border)`,
-                        borderRadius: radiusPx,
-                      }}
-                    >
-                      <p className="text-sm font-medium" style={{ color: "var(--cg-text-on-banner)" }}>
-                        Information banner
-                      </p>
-                      <p className="text-[13px]" style={{ color: "var(--cg-text-on-banner)", opacity: 0.75 }}>
-                        A short description text goes here explaining something useful.
-                      </p>
-                      <button
-                        className="mt-1 px-3 py-1 text-[12px] font-medium transition-colors"
-                        style={{
-                          backgroundColor: "var(--cg-primary)",
-                          color: "var(--cg-text-on-primary)",
-                          borderRadius: radiusPx,
-                        }}
-                        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--cg-primary-hover)")}
-                        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--cg-primary)")}
-                      >
-                        Action
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                <PreviewCard palette={palette} radiusPx={radiusPx} />
               </div>
             </div>
           </div>
@@ -294,32 +403,17 @@ const ColorGenerator = () => {
           <div className="mt-16 sm:mt-24">
             <div className="mb-8" style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
             <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">Palette</label>
-            <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-              {paletteColors.map((c, i) => (
-                <div key={c.label} className="space-y-1.5">
-                  <div
-                    className="w-full"
-                    style={{
-                      height: "64px",
-                      backgroundColor: c.hex,
-                      border: "1px solid hsl(var(--foreground) / 0.1)",
-                      borderRadius: radiusPx,
-                    }}
-                  />
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[13px] text-foreground">{c.label}</p>
-                      <p className="font-mono text-sm text-foreground/65">{c.hex}</p>
-                    </div>
-                    <button
-                      onClick={() => handleCopy(c.hex, i)}
-                      className="text-foreground/75 hover:text-foreground transition-colors p-1"
-                      title="Copy"
-                    >
-                      {copiedIdx === i ? <Check size={16} /> : <Copy size={16} />}
-                    </button>
-                  </div>
-                </div>
+            <div className="mt-6 space-y-10">
+              {groups.map((g) => (
+                <PaletteSection
+                  key={g.title}
+                  title={g.title}
+                  colors={g.colors}
+                  radiusPx={radiusPx}
+                  copiedIdx={copiedIdx}
+                  offset={g.offset}
+                  onCopy={handleCopy}
+                />
               ))}
             </div>
           </div>
