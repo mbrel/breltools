@@ -201,4 +201,81 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
 
   const linkHex = linkStep.hex;
   const linkStepIdx = accentScale.findIndex((s) => s.step === linkStep!.step);
-  const linkHoverHex
+  const linkHoverHex =
+    accentScale[Math.min(linkStepIdx + 1, accentScale.length - 1)].hex;
+
+  // Tertiary border derived from text
+  let tertiaryText = linkHex;
+  const tertiaryHoverBg = tintScale[1].hex;
+  const tertiaryActiveBg = tintScale[2].hex;
+
+  const tertiaryBorder = interpolateHex(
+    tertiaryText,
+    neutralScale.surface,
+    0.6
+  );
+
+  const bannerBg = tintScale[0].hex;
+  const bannerBorder = tintScale[2].hex;
+  const bannerTitle = textStrong;
+
+  let bannerBody = textMuted;
+  if (contrastRatio(bannerBody, bannerBg) < 4.5) {
+    bannerBody = textStrong;
+  }
+
+  return {
+    accentScale,
+    tintScale,
+    neutralScale,
+    primary: primaryBg,
+    primaryHover,
+    primaryPressed,
+    secondary: secondaryBg,
+    secondaryHover,
+    secondaryPressed,
+    tertiary: tertiaryText,
+    tertiaryBorder,
+    tertiaryHoverBg,
+    tertiaryActiveBg,
+    link: linkHex,
+    linkHover: linkHoverHex,
+    bannerBg,
+    bannerBorder,
+    bannerTitle,
+    bannerBody,
+    textOnPrimary,
+    textOnSecondary,
+    textOnPrimaryHover,
+    textOnPrimaryPressed,
+    textOnSecondaryHover,
+    textOnSecondaryPressed,
+  };
+}
+
+// ─── AA Validation fix ───
+
+export function validateAllPairs(palette: Palette): ContrastResult[] {
+  const { neutralScale: n } = palette;
+  const pairs: [string, string, string][] = [
+    ["Primary default", palette.textOnPrimary, palette.primary],
+    ["Primary hover", palette.textOnPrimaryHover, palette.primaryHover],
+    ["Primary pressed", palette.textOnPrimaryPressed, palette.primaryPressed],
+    ["Secondary default", palette.textOnSecondary, palette.secondary],
+    ["Secondary hover", palette.textOnSecondaryHover, palette.secondaryHover],
+    ["Secondary pressed", palette.textOnSecondaryPressed, palette.secondaryPressed],
+    ["Tertiary vs paper", palette.tertiary, n.paper],
+    ["Tertiary vs hover bg", palette.tertiary, palette.tertiaryHoverBg],
+    ["Tertiary vs active bg", palette.tertiary, palette.tertiaryActiveBg],
+    ["Link vs paper", palette.link, n.paper],
+    ["Link hover vs paper", palette.linkHover, n.paper],
+    ["Banner title", palette.bannerTitle, palette.bannerBg],
+    ["Banner body", palette.bannerBody, palette.bannerBg],
+    ["Banner CTA", palette.textOnPrimary, palette.bannerBg], // fixed
+  ];
+
+  return pairs.map(([label, fg, bg]) => {
+    const ratio = contrastRatio(fg, bg);
+    return { label, fg, bg, ratio, passes: ratio >= 4.5 };
+  });
+}
