@@ -74,7 +74,7 @@ const ACCENT_CHROMA_MULT: Record<Mood, number> = {
   Serious: 0.85,
   Calm: 0.82,
   Bold: 1.25,    // Bold = previous Playful
-  Playful: 1.35, // Neon: very high chroma
+  Playful: 1.15, // Neon: very high chroma
 };
 
 const SURFACE_CHROMA_CAP: Record<Mood, number> = {
@@ -221,7 +221,7 @@ type LuminanceCategory = "dark" | "mid" | "high";
 function getLuminanceCategory(bgHex: string): LuminanceCategory {
   const lum = hexLuminance(bgHex);
   if (lum < 0.15) return "dark";
-  if (lum > 0.45) return "high";
+  if (lum > 0.52) return "high";
   return "mid";
 }
 
