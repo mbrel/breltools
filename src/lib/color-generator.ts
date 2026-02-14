@@ -104,9 +104,9 @@ const MOOD_ANCHOR: Record<Mood, number> = {
 // the "true hue" visually — prioritize hue identity over numeric step.
 const NEON_ANCHOR_OVERRIDE: Partial<Record<ColorDirection, number>> = {
   Yellow: 300,   // lemon lives at light-mid, not 500 (which goes gold)
-  Lime: 400,     // fresh lime is lighter than default 500
+  Lime: 300,     // fresh lime is lighter than default 500
   Orange: 400,   // tangerine is brighter than 500
-  Pink: 500,     // vivid pink peaks at 500
+  Pink: 300,     // vivid pink peaks at 500
 };
 
 // Neon (Playful) chroma curve — higher saturation throughout
