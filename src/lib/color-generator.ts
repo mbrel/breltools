@@ -476,13 +476,13 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
     finalLinkHover = linkHex; // fallback to same as default
   }
 
-  // ─── Tertiary ───
-  const tertiaryBorder = accentScale[3].hex;
+ // ─── Tertiary ───
   const tertiaryHoverBg = tintScale[1].hex;
   const tertiaryActiveBg = tintScale[2].hex;
-
+  
   let tertiaryText = linkHex;
-  // Strict: validate vs paper, hover bg, active bg; darken or lighten bg as needed
+  
+  // Strict: validate vs paper, hover bg, active bg
   if (contrastRatio(tertiaryText, paper) < 4.5) {
     const passing = findPassingStep(accentScale, paper, 7, "darker");
     if (passing) tertiaryText = passing.hex;
@@ -495,6 +495,14 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
     const passing = findPassingStep(accentScale, tertiaryActiveBg, 8, "darker");
     if (passing) tertiaryText = passing.hex;
   }
+  
+  // Derive border from resolved text (less sharp, more elegant)
+  const tertiaryBorder = interpolateHex(
+    tertiaryText,
+    neutralScale.surface,
+    0.6
+  );
+
 
   // ─── Banner ───
   const bannerBg = tintScale[0].hex;
