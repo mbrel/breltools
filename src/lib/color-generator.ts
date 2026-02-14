@@ -74,7 +74,7 @@ const ACCENT_CHROMA_MULT: Record<Mood, number> = {
   Serious: 0.85,
   Calm: 0.82,
   Bold: 1.25,    // Bold = previous Playful
-  Playful: 1.50, // Neon: very high chroma
+  Playful: 1.35, // Neon: very high chroma
 };
 
 const SURFACE_CHROMA_CAP: Record<Mood, number> = {
