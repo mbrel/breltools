@@ -93,7 +93,7 @@ function PreviewCard({
     >
       {/* Primary button */}
       <div className="space-y-1.5">
-        <span className="text-[11px] text-foreground/50 uppercase tracking-widest">Primary</span>
+        <span className="text-[21px] text-foreground/50 uppercase tracking-widest">Primary</span>
         <button
           className="block px-5 text-sm font-medium transition-colors"
           style={{
