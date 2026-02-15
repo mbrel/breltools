@@ -412,16 +412,7 @@ const ColorGenerator = () => {
                       style={{
                         background: isCustom && customValid
                           ? customHex
-                          : "conic-gradient(
-                            from 0deg,
-                            #FF4D4F,
-                            #FFB84D,
-                            #4DFF88,
-                            #4DE4FF,
-                            #4D79FF,
-                            #C24DFF,
-                            #FF4D4F
-                          )",
+                          : "conic-gradient(from 0deg, #FF4D4F, #FFB84D, #4DFF88, #4DE4FF, #4D79FF, #C24DFF, #FF4D4F)"
                       }}
                     />
                     <span className={`text-[11px] transition-colors ${
