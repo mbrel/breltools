@@ -64,7 +64,7 @@ const HUE_MAP: Record<Exclude<ColorDirection, "Custom">, number> = {
   Orange: 60, Red: 25, Pink: 350, Purple: 300, Neutral: 0,
 };
 
-export const MOODS: Mood[] = ["Calm", "Bold", "Playful", "Serious", "No mood"];
+export const MOODS: Mood[] = ["Calm", "Bold", "Playful", "Serious", "None"];
 
 export const COLOR_DIRECTIONS: ColorDirection[] = [
   "Blue", "Teal", "Green", "Lime", "Yellow",
