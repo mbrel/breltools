@@ -418,11 +418,6 @@ const ColorGenerator = () => {
                           : "conic-gradient(from 0deg, #FF4D4F, #FFB84D, #4DFF88, #4DE4FF, #4D79FF, #C24DFF, #FF4D4F)"
                       }}
                     />
-                    <span className={`text-[11px] transition-colors ${
-                      direction === "Custom" ? "text-foreground font-medium" : "text-foreground/50"
-                    }`}>
-                      Custom
-                    </span>
                   </button>
                 </div>
               </div>
