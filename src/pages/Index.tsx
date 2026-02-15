@@ -55,22 +55,6 @@ const Index = () => {
               to Tailwind
             </h1>
             <p className="mt-4 text-base text-foreground/65">A converter for designers working close with code.</p>
-            <nav className="mt-6 flex gap-4">
-              <NavLink
-                to="/"
-                className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
-                activeClassName="text-foreground"
-              >
-                PX → Tailwind
-              </NavLink>
-              <NavLink
-                to="/color-generator"
-                className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
-                activeClassName="text-foreground"
-              >
-                Color Generator
-              </NavLink>
-            </nav>
           </header>
 
           {/* Divider */}
