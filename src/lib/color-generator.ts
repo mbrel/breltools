@@ -621,46 +621,60 @@ function buildCustomPalette(
   const neutralScale = generateNeutralScale(h0, false);
   const { onDark, onLight, paper, textStrong, textMuted } = neutralScale;
 
-  // ─── Step 1: Try customHex directly as Primary ───
-  const textColor = pickForeground(customHex, onDark, onLight);
-  const directContrast = contrastRatio(textColor, customHex);
   let primaryBg: string;
   let textOnPrimary: string;
   let primaryIdx: number;
   let colorAdjusted = false;
 
-  const anchorIndex = findClosestLuminanceIndex(L0);
+  if (mood === "None") {
+    // ─── Custom + No Mood: preserve existing behavior exactly ───
+    const textColor = pickForeground(customHex, onDark, onLight);
+    const directContrast = contrastRatio(textColor, customHex);
+    const anchorIndex = findClosestLuminanceIndex(L0);
 
-  if (directContrast >= 4.5) {
-    // Custom color works directly as primary
-    primaryBg = customHex.toUpperCase();
-    textOnPrimary = textColor;
-    primaryIdx = anchorIndex;
-  } else {
-    // ─── Step 2: Search for closest passing variant in scale ───
-    colorAdjusted = true;
-    let bestIdx = anchorIndex;
-    let bestDist = Infinity;
-    let bestBg = accentScale[anchorIndex].hex;
-    let bestFg = textColor;
+    if (directContrast >= 4.5) {
+      primaryBg = customHex.toUpperCase();
+      textOnPrimary = textColor;
+      primaryIdx = anchorIndex;
+    } else {
+      colorAdjusted = true;
+      let bestIdx = anchorIndex;
+      let bestDist = Infinity;
+      let bestBg = accentScale[anchorIndex].hex;
+      let bestFg = textColor;
 
-    for (let i = 0; i < accentScale.length; i++) {
-      const bg = accentScale[i].hex;
-      const fg = pickForeground(bg, onDark, onLight);
-      if (contrastRatio(fg, bg) >= 4.5) {
-        const dist = Math.abs(i - anchorIndex);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestIdx = i;
-          bestBg = bg;
-          bestFg = fg;
+      for (let i = 0; i < accentScale.length; i++) {
+        const bg = accentScale[i].hex;
+        const fg = pickForeground(bg, onDark, onLight);
+        if (contrastRatio(fg, bg) >= 4.5) {
+          const dist = Math.abs(i - anchorIndex);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestIdx = i;
+            bestBg = bg;
+            bestFg = fg;
+          }
         }
       }
-    }
 
-    primaryBg = bestBg;
-    textOnPrimary = bestFg;
-    primaryIdx = bestIdx;
+      primaryBg = bestBg;
+      textOnPrimary = bestFg;
+      primaryIdx = bestIdx;
+    }
+  } else {
+    // ─── Custom + Mood: use mood anchoring like predefined colors ───
+    const anchorStep = MOOD_ANCHOR[mood];
+    const anchorIdx = closestStepIdx(accentScale, anchorStep);
+    const anchorBg = accentScale[anchorIdx].hex;
+    const isHighLumAnchor = getLuminanceCategory(anchorBg) === "high";
+    const resolved = resolveButtonBg(accentScale, anchorIdx, onDark, onLight, isHighLumAnchor);
+    primaryBg = resolved.bgHex;
+    textOnPrimary = resolved.fgHex;
+    primaryIdx = resolved.idx;
+    // Check if primary shifted from anchor
+    if (resolved.idx !== anchorIdx) {
+      colorAdjusted = true;
+    }
   }
 
   // ─── Hover/Pressed: use existing resolveButtonBg logic ───
