@@ -694,13 +694,37 @@ function buildCustomPalette(
     textOnSecondaryPressed = pickForeground(secondaryPressed, onDark, onLight);
   }
 
-  // ─── Link (same logic as buildPaletteCore) ───
+  // ─── OKLCH darker variant fallback (custom only) ───
+  // When no accent step passes contrast, generate a darker variant preserving hue.
+  function derivePassingVariant(bgHex: string): string {
+    let [L, C, h] = hexToOklch(customHex);
+    // Apply mood chroma multiplier before fallback loop
+    C = C * chromaMult;
+    for (let attempt = 0; attempt < 50; attempt++) {
+      const candidate = oklchToHex(L, Math.max(0, C), h);
+      if (contrastRatio(candidate, bgHex) >= 4.5) return candidate;
+      L -= 0.04;
+      C = Math.max(0, C - 0.01);
+      if (L < 0.05) break;
+    }
+    // Last resort: very dark version of same hue
+    return oklchToHex(0.15, Math.max(0, C), h);
+  }
+
+  // ─── Link ───
   const linkSearchStart = isHighLum ? 8 : 7;
   let linkStep = findPassingStep(accentScale, paper, linkSearchStart, "darker");
   if (!linkStep) linkStep = findPassingStep(accentScale, paper, 7, "darker");
-  if (!linkStep) linkStep = accentScale[accentScale.length - 1];
-  const linkHex = linkStep.hex;
-  const linkStepIdx = accentScale.findIndex((s) => s.step === linkStep!.step);
+  let linkHex: string;
+  if (linkStep) {
+    linkHex = linkStep.hex;
+  } else {
+    // No accent step passes → derive darker variant from custom hue
+    linkHex = derivePassingVariant(paper);
+  }
+  const linkStepIdx = linkStep
+    ? accentScale.findIndex((s) => s.step === linkStep!.step)
+    : accentScale.length - 1;
   const linkHoverIdx = Math.min(linkStepIdx + 1, accentScale.length - 1);
   const linkHoverHex = accentScale[linkHoverIdx].hex;
   let finalLinkHover = linkHoverHex;
@@ -708,21 +732,21 @@ function buildCustomPalette(
     finalLinkHover = linkHex;
   }
 
-  // ─── Tertiary (same logic as buildPaletteCore) ───
+  // ─── Tertiary ───
   const tertiaryHoverBg = tintScale[1].hex;
   const tertiaryActiveBg = tintScale[2].hex;
   let tertiaryText = linkHex;
   if (contrastRatio(tertiaryText, paper) < 4.5) {
     const passing = findPassingStep(accentScale, paper, 7, "darker");
-    if (passing) tertiaryText = passing.hex;
+    tertiaryText = passing ? passing.hex : derivePassingVariant(paper);
   }
   if (contrastRatio(tertiaryText, tertiaryHoverBg) < 4.5) {
     const passing = findPassingStep(accentScale, tertiaryHoverBg, 8, "darker");
-    if (passing) tertiaryText = passing.hex;
+    tertiaryText = passing ? passing.hex : derivePassingVariant(tertiaryHoverBg);
   }
   if (contrastRatio(tertiaryText, tertiaryActiveBg) < 4.5) {
     const passing = findPassingStep(accentScale, tertiaryActiveBg, 8, "darker");
-    if (passing) tertiaryText = passing.hex;
+    tertiaryText = passing ? passing.hex : derivePassingVariant(tertiaryActiveBg);
   }
   const tertiaryBorder = interpolateHex(tertiaryText, neutralScale.surface, 0.6);
 
