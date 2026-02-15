@@ -336,7 +336,7 @@ const ColorGenerator = () => {
               Generator
             </h1>
             <p className="mt-4 text-base text-foreground/65">
-              Pick a mood and a color direction. We'll suggest modern, accessible UI colors.
+              Generate mood-based UI color systems built for perception and accessibility.
             </p>
           </header>
 
