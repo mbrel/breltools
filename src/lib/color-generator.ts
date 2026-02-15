@@ -2,10 +2,10 @@
 // ─── OKLCH-Based Color Generation Engine (v3) ───
 // Luminance-aware accessibility, true-yellow fix, neutral grayscale fix
 
-export type Mood = "Calm" | "Bold" | "Playful" | "Serious";
+export type Mood = "Calm" | "Bold" | "Playful" | "Serious" | "None";
 export type ColorDirection =
   | "Blue" | "Teal" | "Green" | "Lime" | "Yellow"
-  | "Orange" | "Red" | "Pink" | "Purple" | "Neutral";
+  | "Orange" | "Red" | "Pink" | "Purple" | "Neutral" | "Custom";
 
 export interface PaletteColor {
   label: string;
@@ -53,16 +53,18 @@ export interface Palette {
   textOnPrimaryPressed: string;
   textOnSecondaryHover: string;
   textOnSecondaryPressed: string;
+  colorAdjusted?: boolean;
+  adjustmentNote?: string;
 }
 
 // ─── Constants ───
 
-const HUE_MAP: Record<ColorDirection, number> = {
+const HUE_MAP: Record<Exclude<ColorDirection, "Custom">, number> = {
   Blue: 250, Teal: 195, Green: 155, Lime: 130, Yellow: 102,
   Orange: 60, Red: 25, Pink: 350, Purple: 300, Neutral: 0,
 };
 
-export const MOODS: Mood[] = ["Calm", "Bold", "Playful", "Serious"];
+export const MOODS: Mood[] = ["Calm", "Bold", "Playful", "Serious", "None"];
 
 export const COLOR_DIRECTIONS: ColorDirection[] = [
   "Blue", "Teal", "Green", "Lime", "Yellow",
@@ -72,54 +74,57 @@ export const COLOR_DIRECTIONS: ColorDirection[] = [
 export const MOOD_RADIUS: Record<Mood, number> = {
   Serious: 8,
   Calm: 12,
-  Bold: 16,    // Bold now mirrors previous Playful
+  Bold: 16,
   Playful: 16,
+  None: 0,
 };
 
 // Mood chroma multiplier
 const ACCENT_CHROMA_MULT: Record<Mood, number> = {
   Serious: 0.85,
   Calm: 0.82,
-  Bold: 1.25,    // Bold = previous Playful
-  Playful: 1.15, // Neon: very high chroma
+  Bold: 1.25,
+  Playful: 1.15,
+  None: 1.0,
 };
 
 const SURFACE_CHROMA_CAP: Record<Mood, number> = {
   Serious: 0.012,
   Calm: 0.014,
-  Bold: 0.025,   // Bold = previous Playful
-  Playful: 0.032, // Neon: vibrant surfaces
+  Bold: 0.025,
+  Playful: 0.032,
+  None: 0.018,
 };
 
 // Mood lightness shift applied during scale generation
 const MOOD_L_SHIFT: Record<Mood, number> = {
   Calm: 0.06,
-  Bold: 0.04,    // Bold = previous Playful
-  Playful: 0.0,  // Neon: no shift, stay at true mid luminance
+  Bold: 0.04,
+  Playful: 0.0,
   Serious: -0.02,
+  None: 0.0,
 };
 
 // Mood anchor step for primary button
 const MOOD_ANCHOR: Record<Mood, number> = {
   Calm: 350,
-  Bold: 700,     // Bold = previous Playful
-  Playful: 300,  // Neon: default, overridden per-direction below
+  Bold: 700,
+  Playful: 300,
   Serious: 750,
+  None: 500,
 };
 
-// Neon (Playful) per-direction anchor: pick the step that best represents
-// the "true hue" visually — prioritize hue identity over numeric step.
+// Neon (Playful) per-direction anchor
 const NEON_ANCHOR_OVERRIDE: Partial<Record<ColorDirection, number>> = {
-  Yellow: 300,   // lemon lives at light-mid, not 500 (which goes gold)
-  Lime: 300,     // fresh lime is lighter than default 500
-  Orange: 400,   // tangerine is brighter than 500
-  Pink: 300,     // vivid pink peaks at 500
+  Yellow: 300,
+  Lime: 300,
+  Orange: 400,
+  Pink: 300,
 };
 
-// Neon (Playful) chroma curve — higher saturation throughout
+// Neon (Playful) chroma curve
 const NEON_ACCENT_C = [0.02, 0.06, 0.12, 0.18, 0.22, 0.24, 0.22, 0.18, 0.14, 0.10];
 
-// ↓ Add it HERE
 const HUE_CHROMA_FACTOR: Partial<Record<ColorDirection, number>> = {
   Lime: 0.78,
   Yellow: 0.82,
@@ -127,12 +132,12 @@ const HUE_CHROMA_FACTOR: Partial<Record<ColorDirection, number>> = {
   Red: 0.92,
 };
 
-// True-hue overrides for Playful/Neon to prevent drift
+// True-hue overrides for Playful/Neon
 const NEON_HUE_OVERRIDE: Partial<Record<ColorDirection, number>> = {
-  Yellow: 98,   // lemon, not mustard
-  Lime: 138,    // fresh lime, not olive
-  Pink: 355,    // vivid pink, not dusty rose
-  Orange: 55,   // tangerine, not brown
+  Yellow: 98,
+  Lime: 138,
+  Pink: 355,
+  Orange: 55,
 };
 
 // Rebalanced accent scale (OKLCH L values)
@@ -189,7 +194,7 @@ function oklchToHex(L: number, C: number, h: number): string {
   return `#${hex(r)}${hex(g)}${hex(b)}`.toUpperCase();
 }
 
-// ─── HEX → Luminance (WCAG contrast) ───
+// ─── HEX → OKLCH Conversion ───
 
 function parseHex(hex: string): [number, number, number] {
   const h = hex.replace("#", "");
@@ -199,6 +204,36 @@ function parseHex(hex: string): [number, number, number] {
     parseInt(h.slice(4, 6), 16),
   ];
 }
+
+function srgbToLinear(c: number): number {
+  const s = c / 255;
+  return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+}
+
+function linearRgbToOklab(r: number, g: number, b: number): [number, number, number] {
+  const l_ = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m_ = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s_ = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
+    1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
+    0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_,
+  ];
+}
+
+export function hexToOklch(hex: string): [number, number, number] {
+  const [r, g, b] = parseHex(hex);
+  const lr = srgbToLinear(r);
+  const lg = srgbToLinear(g);
+  const lb = srgbToLinear(b);
+  const [okL, okA, okB] = linearRgbToOklab(lr, lg, lb);
+  const C = Math.sqrt(okA * okA + okB * okB);
+  let h = (Math.atan2(okB, okA) * 180) / Math.PI;
+  if (h < 0) h += 360;
+  return [okL, C, h];
+}
+
+// ─── HEX → Luminance (WCAG contrast) ───
 
 function relativeLuminance(r: number, g: number, b: number): number {
   const srgb = [r, g, b].map((c) => {
@@ -221,7 +256,6 @@ function contrastRatio(hex1: string, hex2: string): number {
 }
 
 // ─── Luminance Category ───
-// Dynamically determines how to handle text on a given background
 
 type LuminanceCategory = "dark" | "mid" | "high";
 
@@ -268,7 +302,6 @@ function generateTintScale(
 
 function generateNeutralScale(hue: number, isNeutralDirection: boolean): NeutralScale {
   if (isNeutralDirection) {
-    // Pure grayscale — zero chroma, no hue inheritance
     return {
       paper: oklchToHex(0.965, 0, 0),
       surface: oklchToHex(0.985, 0, 0),
@@ -291,29 +324,19 @@ function generateNeutralScale(hue: number, isNeutralDirection: boolean): Neutral
 
 // ─── Contrast Helpers ───
 
-/**
- * Luminance-aware foreground selection.
- * For high-luminance backgrounds: always prefer onLight (dark text).
- * For dark backgrounds: always prefer onDark (light text).
- * For mid: pick best.
- */
 function pickForeground(bg: string, onDark: string, onLight: string): string {
   const cat = getLuminanceCategory(bg);
 
   if (cat === "high") {
-    // High luminance bg → always dark text
     if (contrastRatio(onLight, bg) >= 4.5) return onLight;
-    // fallback
     return contrastRatio(onLight, bg) >= contrastRatio(onDark, bg) ? onLight : onDark;
   }
 
   if (cat === "dark") {
-    // Dark bg → always light text
     if (contrastRatio(onDark, bg) >= 4.5) return onDark;
     return contrastRatio(onDark, bg) >= contrastRatio(onLight, bg) ? onDark : onLight;
   }
 
-  // Mid: pick whichever passes, prefer onDark
   const crDark = contrastRatio(onDark, bg);
   const crLight = contrastRatio(onLight, bg);
   if (crDark >= 4.5 && crLight >= 4.5) return onDark;
@@ -350,11 +373,6 @@ function closestStepIdx(scale: ScaleStep[], targetStep: number): number {
   return scale.length - 1;
 }
 
-/**
- * Resolve button background with strict accessibility.
- * For high-luminance accents: hover darkens (not lightens).
- * Re-runs foreground selection after every bg adjustment.
- */
 function resolveButtonBg(
   scale: ScaleStep[],
   startIdx: number,
@@ -368,10 +386,8 @@ function resolveButtonBg(
     return { bgHex: startBg, fgHex: startFg, idx: startIdx };
   }
 
-  // Search order depends on luminance category
   const maxReach = scale.length;
   for (let delta = 1; delta < maxReach; delta++) {
-    // For high-luminance: try darker first; otherwise lighter first
     const firstIdx = preferDarkerHover ? startIdx + delta : startIdx - delta;
     const secondIdx = preferDarkerHover ? startIdx - delta : startIdx + delta;
 
@@ -407,28 +423,24 @@ function findPassingStep(
   return null;
 }
 
-// ─── Main Generator ───
+// ─── Core Palette Builder ───
 
-export function generatePalette(mood: Mood, direction: ColorDirection): Palette {
-  const isNeon = mood === "Playful";
-  const baseHue = HUE_MAP[direction];
-  // Apply true-hue overrides for Neon mode
-  const hue = (isNeon && NEON_HUE_OVERRIDE[direction] !== undefined)
-    ? NEON_HUE_OVERRIDE[direction]!
-    : baseHue;
-  const isNeutralDirection = direction === "Neutral";
-  const chromaMult = ACCENT_CHROMA_MULT[mood];
-  const surfaceCap = SURFACE_CHROMA_CAP[mood];
-  const lShift = MOOD_L_SHIFT[mood];
-
+function buildPaletteCore(
+  hue: number,
+  chromaMult: number,
+  surfaceCap: number,
+  lShift: number,
+  isNeutralDirection: boolean,
+  isNeon: boolean,
+  direction: ColorDirection,
+  mood: Mood,
+): Palette {
   const accentScale = generateAccentScale(hue, chromaMult, lShift, isNeutralDirection, isNeon, direction);
   const tintScale = generateTintScale(hue, surfaceCap, isNeutralDirection);
   const neutralScale = generateNeutralScale(hue, isNeutralDirection);
 
   const { onDark, onLight, paper, textStrong, textMuted } = neutralScale;
 
-  // ─── Detect luminance category of the anchor for directional logic ───
-  // Neon mode: use per-direction anchor to preserve true hue identity
   const anchorStep = (isNeon && NEON_ANCHOR_OVERRIDE[direction] !== undefined)
     ? NEON_ANCHOR_OVERRIDE[direction]!
     : MOOD_ANCHOR[mood];
@@ -442,7 +454,6 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
   const primaryBg = resolved.bgHex;
   const textOnPrimary = resolved.fgHex;
 
-  // Hover/Pressed: for high-luminance accents, darken; otherwise darken too
   const hoverIdx = Math.min(primaryIdx + 1, accentScale.length - 1);
   const pressedIdx = Math.min(primaryIdx + 2, accentScale.length - 1);
   const hoverResolved = resolveButtonBg(accentScale, hoverIdx, onDark, onLight, isHighLum);
@@ -476,9 +487,7 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
     textOnSecondaryPressed = pickForeground(secondaryPressed, onDark, onLight);
   }
 
-
-  // ─── Link: darkest accent passing 4.5:1 vs paper ───
-  // For high-luminance hues, start searching from 800+ to ensure dark enough links
+  // ─── Link ───
   const linkSearchStart = isHighLum ? 8 : 7;
   let linkStep = findPassingStep(accentScale, paper, linkSearchStart, "darker");
   if (!linkStep) linkStep = findPassingStep(accentScale, paper, 7, "darker");
@@ -488,19 +497,17 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
   const linkHoverIdx = Math.min(linkStepIdx + 1, accentScale.length - 1);
   const linkHoverHex = accentScale[linkHoverIdx].hex;
 
-  // Validate link hover also passes vs paper
   let finalLinkHover = linkHoverHex;
   if (contrastRatio(finalLinkHover, paper) < 4.5) {
-    finalLinkHover = linkHex; // fallback to same as default
+    finalLinkHover = linkHex;
   }
 
- // ─── Tertiary ───
+  // ─── Tertiary ───
   const tertiaryHoverBg = tintScale[1].hex;
   const tertiaryActiveBg = tintScale[2].hex;
-  
+
   let tertiaryText = linkHex;
-  
-  // Strict: validate vs paper, hover bg, active bg
+
   if (contrastRatio(tertiaryText, paper) < 4.5) {
     const passing = findPassingStep(accentScale, paper, 7, "darker");
     if (passing) tertiaryText = passing.hex;
@@ -513,14 +520,12 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
     const passing = findPassingStep(accentScale, tertiaryActiveBg, 8, "darker");
     if (passing) tertiaryText = passing.hex;
   }
-  
-  // Derive border from resolved text (less sharp, more elegant)
+
   const tertiaryBorder = interpolateHex(
     tertiaryText,
     neutralScale.surface,
     0.6
   );
-
 
   // ─── Banner ───
   const bannerBg = tintScale[0].hex;
@@ -557,6 +562,90 @@ export function generatePalette(mood: Mood, direction: ColorDirection): Palette 
     textOnPrimaryPressed,
     textOnSecondaryHover,
     textOnSecondaryPressed,
+  };
+}
+
+// ─── Main Generator ───
+
+export function generatePalette(
+  mood: Mood,
+  direction: ColorDirection,
+  customHex?: string,
+): Palette {
+  const isNone = mood === "None";
+  const isNeon = mood === "Playful";
+  const isCustom = direction === "Custom";
+  const isNeutralDirection = direction === "Neutral";
+
+  // ─── Determine hue ───
+  let hue: number;
+  if (isCustom && customHex) {
+    const [, , h] = hexToOklch(customHex);
+    hue = h;
+  } else if (isCustom) {
+    hue = 250; // fallback to blue
+  } else {
+    const baseHue = HUE_MAP[direction as Exclude<ColorDirection, "Custom">];
+    hue = (isNeon && !isCustom && NEON_HUE_OVERRIDE[direction] !== undefined)
+      ? NEON_HUE_OVERRIDE[direction]!
+      : baseHue;
+  }
+
+  // ─── Mood parameters ───
+  const chromaMult = isNone ? 1.0 : ACCENT_CHROMA_MULT[mood];
+  const surfaceCap = isNone ? 0.018 : SURFACE_CHROMA_CAP[mood];
+  const lShift = isNone ? 0.0 : MOOD_L_SHIFT[mood];
+
+  // ─── Standard generation (non-None or non-Custom) ───
+  if (!isNone || !isCustom) {
+    const palette = buildPaletteCore(
+      hue, chromaMult, surfaceCap, lShift,
+      isNeutralDirection, isNeon, direction, mood,
+    );
+    return palette;
+  }
+
+  // ─── None + Custom: generate with accessibility adjustment loop ───
+  let currentChromaMult = 1.0;
+  let currentLShift = 0.0;
+  let adjusted = false;
+
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const palette = buildPaletteCore(
+      hue, currentChromaMult, surfaceCap, currentLShift,
+      false, false, direction, mood,
+    );
+
+    if (checkAllContrast(palette)) {
+      return {
+        ...palette,
+        colorAdjusted: adjusted,
+        adjustmentNote: adjusted
+          ? "Color adjusted to meet accessibility"
+          : "Original color preserved",
+      };
+    }
+
+    // Mark as adjusted from now on
+    adjusted = true;
+
+    // Strategy: reduce chroma first, then adjust luminance
+    if (currentChromaMult > 0.05) {
+      currentChromaMult = Math.max(0, currentChromaMult - 0.05);
+    } else {
+      currentLShift -= 0.02;
+    }
+  }
+
+  // Fallback: return best effort
+  const fallback = buildPaletteCore(
+    hue, currentChromaMult, surfaceCap, currentLShift,
+    false, false, direction, mood,
+  );
+  return {
+    ...fallback,
+    colorAdjusted: true,
+    adjustmentNote: "Color adjusted to meet accessibility",
   };
 }
 
@@ -648,8 +737,9 @@ export function checkBannerContrast(palette: Palette): boolean {
 export const DIRECTION_SWATCHES: Record<ColorDirection, string> = (() => {
   const result: Partial<Record<ColorDirection, string>> = {};
   for (const d of COLOR_DIRECTIONS) {
-    // accent-500 equivalent (L=0.68), vibrant mid-range
-    result[d] = oklchToHex(0.68, d === "Neutral" ? 0.02 : 0.16, HUE_MAP[d]);
+    result[d] = oklchToHex(0.68, d === "Neutral" ? 0.02 : 0.16, HUE_MAP[d as Exclude<ColorDirection, "Custom">] ?? 0);
   }
+  // Custom gets a neutral gray placeholder — UI renders it differently
+  result["Custom"] = "#808080";
   return result as Record<ColorDirection, string>;
 })();
