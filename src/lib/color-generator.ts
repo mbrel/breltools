@@ -76,7 +76,7 @@ export const MOOD_RADIUS: Record<Mood, number> = {
   Calm: 12,
   Bold: 16,
   Playful: 16,
-  None: 0,
+  None: 12,
 };
 
 // Mood chroma multiplier
@@ -622,7 +622,7 @@ export function generatePalette(
         colorAdjusted: adjusted,
         adjustmentNote: adjusted
           ? "Color adjusted to meet accessibility"
-          : "Original color preserved",
+          : "Generated from selected colour",
       };
     }
 
