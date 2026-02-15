@@ -28,25 +28,6 @@ const Index = () => {
     <div className="min-h-screen bg-background flex flex-col">
       <main className="flex-1">
         <div className="mx-auto max-w-[1200px] px-6 md:px-12 lg:px-32 py-16 sm:py-24">
-          {/* Top menu */}
-          <div className="flex justify-end pt-0 mb-12">
-            <nav className="flex gap-4">
-              <NavLink
-                to="/color-generator"
-                className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
-                activeClassName="text-foreground"
-              >
-                Color Generator
-              </NavLink>
-              <NavLink
-                to="/"
-                className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
-                activeClassName="text-foreground"
-              >
-                PX → Tailwind
-              </NavLink>
-            </nav>
-          </div>
           {/* Hero */}
           <header className="mb-16 sm:mb-28">
             <h1 className="font-display text-5xl sm:text-[56px] font-semibold leading-[1.1] tracking-tight text-foreground">
@@ -57,18 +38,18 @@ const Index = () => {
             <p className="mt-4 text-base text-foreground/65">A converter for designers working close with code.</p>
             <nav className="mt-6 flex gap-4">
               <NavLink
-                to="/color-generator"
-                className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
-                activeClassName="text-foreground"
-              >
-                Color Generator
-              </NavLink>
-              <NavLink
                 to="/"
                 className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
                 activeClassName="text-foreground"
               >
                 PX → Tailwind
+              </NavLink>
+              <NavLink
+                to="/color-generator"
+                className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
+                activeClassName="text-foreground"
+              >
+                Color Generator
               </NavLink>
             </nav>
           </header>

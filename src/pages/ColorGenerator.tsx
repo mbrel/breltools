@@ -301,8 +301,8 @@ const ColorGenerator = () => {
     }
   }
 
-  // Accessibility feedback for Custom direction
-  const showAdjustmentNote = isCustom && palette.adjustmentNote;
+  // Accessibility feedback for Custom + None
+  const showAdjustmentNote = isCustom && isNone && palette.adjustmentNote;
 
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: palette.neutralScale.paper }}>
