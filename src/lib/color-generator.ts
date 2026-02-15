@@ -691,20 +691,7 @@ function buildCustomPalette(
 
   const naturalAnchorIdx = findClosestLuminanceIndex(L0);
 
-  // Mood relative shift (index-based, not absolute steps)
-  const moodShift: Record<Mood, number> = {
-    Calm: -1,      // slightly lighter
-    Bold: +1,      // slightly darker
-    Playful: -2,   // brighter / lighter
-    Serious: +2,   // more grounded / darker
-    None: 0,
-  };
-
-  const targetIdx = clamp(
-    naturalAnchorIdx + moodShift[mood],
-    0,
-    accentScale.length - 1
-  );
+  const targetIdx = naturalAnchorIdx;
 
   const targetBg = accentScale[targetIdx].hex;
   const isHighLum = getLuminanceCategory(targetBg) === "high";
