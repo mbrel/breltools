@@ -691,7 +691,15 @@ function buildCustomPalette(
 
   const naturalAnchorIdx = findClosestLuminanceIndex(L0);
 
-  const targetIdx = naturalAnchorIdx;
+  let targetIdx = naturalAnchorIdx;
+
+  if (mood === "Calm" || mood === "Playful") {
+    targetIdx = Math.max(0, naturalAnchorIdx - 1);
+  }
+
+  if (mood === "Bold" || mood === "Serious") {
+    targetIdx = Math.min(accentScale.length - 1, naturalAnchorIdx + 1);
+  }
 
   const targetBg = accentScale[targetIdx].hex;
   const isHighLum = getLuminanceCategory(targetBg) === "high";
