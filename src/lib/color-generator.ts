@@ -662,20 +662,45 @@ function buildCustomPalette(
       primaryIdx = bestIdx;
     }
   } else {
-    // ─── Custom + Mood: use mood anchoring like predefined colors ───
-    const anchorStep = MOOD_ANCHOR[mood];
-    const anchorIdx = closestStepIdx(accentScale, anchorStep);
-    const anchorBg = accentScale[anchorIdx].hex;
-    const isHighLumAnchor = getLuminanceCategory(anchorBg) === "high";
-    const resolved = resolveButtonBg(accentScale, anchorIdx, onDark, onLight, isHighLumAnchor);
-    primaryBg = resolved.bgHex;
-    textOnPrimary = resolved.fgHex;
-    primaryIdx = resolved.idx;
-    // Check if primary shifted from anchor
-    if (resolved.idx !== anchorIdx) {
-      colorAdjusted = true;
-    }
+  // ─── Custom + Mood: shift relative to natural custom anchor ───
+
+  const naturalAnchorIdx = findClosestLuminanceIndex(L0);
+
+  // Mood relative shift (index-based, not absolute steps)
+  const moodShift: Record<Mood, number> = {
+    Calm: -1,      // slightly lighter
+    Bold: +1,      // slightly darker
+    Playful: -2,   // brighter / lighter
+    Serious: +2,   // more grounded / darker
+    None: 0,
+  };
+
+  const targetIdx = clamp(
+    naturalAnchorIdx + moodShift[mood],
+    0,
+    accentScale.length - 1
+  );
+
+  const targetBg = accentScale[targetIdx].hex;
+  const isHighLum = getLuminanceCategory(targetBg) === "high";
+
+  const resolved = resolveButtonBg(
+    accentScale,
+    targetIdx,
+    onDark,
+    onLight,
+    isHighLum
+  );
+
+  primaryBg = resolved.bgHex;
+  textOnPrimary = resolved.fgHex;
+  primaryIdx = resolved.idx;
+
+  if (resolved.idx !== targetIdx) {
+    colorAdjusted = true;
   }
+}
+
 
   // ─── Hover/Pressed: use existing resolveButtonBg logic ───
   const isHighLum = getLuminanceCategory(primaryBg) === "high";
