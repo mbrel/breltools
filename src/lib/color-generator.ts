@@ -62,6 +62,13 @@ const HUE_MAP: Record<ColorDirection, number> = {
   Orange: 60, Red: 25, Pink: 350, Purple: 300, Neutral: 0,
 };
 
+export const MOODS: Mood[] = ["Calm", "Bold", "Playful", "Serious"];
+
+export const COLOR_DIRECTIONS: ColorDirection[] = [
+  "Blue", "Teal", "Green", "Lime", "Yellow",
+  "Orange", "Red", "Pink", "Purple", "Neutral",
+];
+
 export const MOOD_RADIUS: Record<Mood, number> = {
   Serious: 8,
   Calm: 12,
@@ -637,13 +644,6 @@ export function checkBannerContrast(palette: Palette): boolean {
 }
 
 // ─── Exports ───
-
-export const MOODS: Mood[] = ["Calm", "Bold", "Playful", "Serious"];
-
-export const COLOR_DIRECTIONS: ColorDirection[] = [
-  "Blue", "Teal", "Green", "Lime", "Yellow",
-  "Orange", "Red", "Pink", "Purple", "Neutral",
-];
 
 export const DIRECTION_SWATCHES: Record<ColorDirection, string> = (() => {
   const result: Partial<Record<ColorDirection, string>> = {};

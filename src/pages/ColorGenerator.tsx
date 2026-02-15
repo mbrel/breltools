@@ -261,7 +261,7 @@ const ColorGenerator = () => {
   // Group palette colors by group
   const groups: { title: string; colors: PaletteColor[]; offset: number }[] = [];
   let offset = 0;
-  const groupOrder = ["Tokens", "Accent Scale", "Tint Scale", "Neutral"];
+const groupOrder = ["Tokens", "Accent Scale", "Tint Scale", "Neutral"];
   for (const groupName of groupOrder) {
     const items = paletteColors.filter((c) => c.group === groupName);
     if (items.length > 0) {
