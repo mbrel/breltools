@@ -378,7 +378,7 @@ const ColorGenerator = () => {
               {/* Direction */}
               <div className="space-y-2">
                 <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">
-                  Color Direction
+                  Hue Direction
                 </label>
                 <div className="flex flex-wrap gap-5">
                   {COLOR_DIRECTIONS.map((d) => (
