@@ -447,6 +447,31 @@ function resolveButtonBg(
   return { bgHex: startBg, fgHex: startFg, idx: startIdx };
 }
 
+function resolveButtonBgDirectional(
+  scale: ScaleStep[],
+  startIdx: number,
+  onDark: string,
+  onLight: string,
+  direction: "lighter" | "darker",
+): { bgHex: string; fgHex: string; idx: number } {
+  const startBg = scale[startIdx].hex;
+  const startFg = pickForeground(startBg, onDark, onLight);
+  if (contrastRatio(startFg, startBg) >= 4.5) {
+    return { bgHex: startBg, fgHex: startFg, idx: startIdx };
+  }
+
+  const step = direction === "darker" ? 1 : -1;
+  for (let i = startIdx + step; i >= 0 && i < scale.length; i += step) {
+    const bg = scale[i].hex;
+    const fg = pickForeground(bg, onDark, onLight);
+    if (contrastRatio(fg, bg) >= 4.5) {
+      return { bgHex: bg, fgHex: fg, idx: i };
+    }
+  }
+
+  return { bgHex: startBg, fgHex: startFg, idx: startIdx };
+}
+
 function findPassingStep(
   scale: ScaleStep[],
   bgHex: string,
@@ -684,12 +709,19 @@ function buildCustomPalette(
   const targetBg = accentScale[targetIdx].hex;
   const isHighLum = getLuminanceCategory(targetBg) === "high";
 
-  const resolved = resolveButtonBg(
+  const moodDirection: Record<Exclude<Mood, "None">, "lighter" | "darker"> = {
+    Calm: "lighter",
+    Playful: "lighter",
+    Bold: "darker",
+    Serious: "darker",
+  };
+
+  const resolved = resolveButtonBgDirectional(
     accentScale,
     targetIdx,
     onDark,
     onLight,
-    isHighLum
+    moodDirection[mood as Exclude<Mood, "None">]
   );
 
   primaryBg = resolved.bgHex;
@@ -706,8 +738,23 @@ function buildCustomPalette(
   const isHighLum = getLuminanceCategory(primaryBg) === "high";
   const hoverIdx = Math.min(primaryIdx + 1, accentScale.length - 1);
   const pressedIdx = Math.min(primaryIdx + 2, accentScale.length - 1);
-  const hoverResolved = resolveButtonBg(accentScale, hoverIdx, onDark, onLight, isHighLum);
-  const pressedResolved = resolveButtonBg(accentScale, pressedIdx, onDark, onLight, isHighLum);
+
+  let hoverResolved: { bgHex: string; fgHex: string; idx: number };
+  let pressedResolved: { bgHex: string; fgHex: string; idx: number };
+
+  if (mood !== "None") {
+    const moodDir: Record<Exclude<Mood, "None">, "lighter" | "darker"> = {
+      Calm: "lighter",
+      Playful: "lighter",
+      Bold: "darker",
+      Serious: "darker",
+    };
+    hoverResolved = resolveButtonBgDirectional(accentScale, hoverIdx, onDark, onLight, moodDir[mood as Exclude<Mood, "None">]);
+    pressedResolved = resolveButtonBgDirectional(accentScale, pressedIdx, onDark, onLight, moodDir[mood as Exclude<Mood, "None">]);
+  } else {
+    hoverResolved = resolveButtonBg(accentScale, hoverIdx, onDark, onLight, isHighLum);
+    pressedResolved = resolveButtonBg(accentScale, pressedIdx, onDark, onLight, isHighLum);
+  }
 
   // ─── Secondary (same logic as buildPaletteCore) ───
   let secondaryBg = tintScale[2].hex;
@@ -886,7 +933,14 @@ export function generatePalette(
     if (currentChromaMult > 0.05) {
       currentChromaMult = Math.max(0, currentChromaMult - 0.05);
     } else {
-      currentLShift -= 0.02;
+      // Mood-aware luminance adjustment direction
+      if (mood === "Calm" || mood === "Playful") {
+        currentLShift += 0.02;
+      } else if (mood === "Bold" || mood === "Serious") {
+        currentLShift -= 0.02;
+      } else {
+        currentLShift -= 0.02;
+      }
     }
 
     const adjusted = buildCustomPalette(hex, mood, currentChromaMult, surfaceCap, currentLShift);
