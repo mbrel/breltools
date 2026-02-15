@@ -52,6 +52,9 @@ function PaletteSection({
 }) {
   return (
     <div className="space-y-3">
+      <span className="text-[13px] font-medium uppercase tracking-widest text-foreground/65">
+        {title}
+      </span>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
         {colors.map((c, i) => {
           const globalIdx = offset + i;
