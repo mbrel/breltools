@@ -17,6 +17,14 @@ import {
   DIRECTION_SWATCHES,
 } from "@/lib/color-generator";
 
+// ─── HEX validation ───
+
+const HEX_REGEX = /^#[0-9A-Fa-f]{6}$/;
+
+function isValidHex(value: string): boolean {
+  return HEX_REGEX.test(value);
+}
+
 // ─── Sub-components ───
 
 function PaletteSection({
@@ -238,20 +246,43 @@ function PreviewCard({
 const ColorGenerator = () => {
   const [mood, setMood] = useState<Mood>("Calm");
   const [direction, setDirection] = useState<ColorDirection>("Blue");
+  const [customHex, setCustomHex] = useState("#3366FF");
+  const [customHexInput, setCustomHexInput] = useState("#3366FF");
   const [palette, setPalette] = useState<Palette>(() => generatePalette("Calm", "Blue"));
   const [activeMood, setActiveMood] = useState<Mood>("Calm");
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
 
+  const isCustom = direction === "Custom";
+  const isNone = mood === "None";
+  const customValid = isValidHex(customHex);
+
   const handleGenerate = useCallback(() => {
-    setPalette(generatePalette(mood, direction));
+    const hex = isCustom && customValid ? customHex : undefined;
+    setPalette(generatePalette(mood, direction, hex));
     setActiveMood(mood);
-  }, [mood, direction]);
+  }, [mood, direction, customHex, isCustom, customValid]);
 
   const handleCopy = useCallback((hex: string, idx: number) => {
     navigator.clipboard.writeText(hex);
     setCopiedIdx(idx);
     setTimeout(() => setCopiedIdx(null), 600);
   }, []);
+
+  const handleHexInputChange = (value: string) => {
+    // Allow typing with or without #
+    let v = value.trim();
+    if (v && !v.startsWith("#")) v = "#" + v;
+    setCustomHexInput(v);
+    if (isValidHex(v)) {
+      setCustomHex(v.toUpperCase());
+    }
+  };
+
+  const handleColorPickerChange = (value: string) => {
+    const upper = value.toUpperCase();
+    setCustomHex(upper);
+    setCustomHexInput(upper);
+  };
 
   const passesAA = checkAllContrast(palette);
   const paletteColors = getPaletteColors(palette);
@@ -261,7 +292,7 @@ const ColorGenerator = () => {
   // Group palette colors by group
   const groups: { title: string; colors: PaletteColor[]; offset: number }[] = [];
   let offset = 0;
-const groupOrder = ["Tokens", "Accent Scale", "Tint Scale", "Neutral"];
+  const groupOrder = ["Tokens", "Accent Scale", "Tint Scale", "Neutral"];
   for (const groupName of groupOrder) {
     const items = paletteColors.filter((c) => c.group === groupName);
     if (items.length > 0) {
@@ -269,6 +300,9 @@ const groupOrder = ["Tokens", "Accent Scale", "Tint Scale", "Neutral"];
       offset += items.length;
     }
   }
+
+  // Accessibility feedback for Custom + None
+  const showAdjustmentNote = isCustom && isNone && palette.adjustmentNote;
 
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: palette.neutralScale.paper }}>
@@ -354,7 +388,6 @@ const groupOrder = ["Tokens", "Accent Scale", "Tint Scale", "Neutral"];
                         }`}
                         style={{
                           backgroundColor: DIRECTION_SWATCHES[d],
-                          // Use paper-like offset color
                         }}
                       />
                       <span className={`text-[11px] transition-colors ${
@@ -364,8 +397,81 @@ const groupOrder = ["Tokens", "Accent Scale", "Tint Scale", "Neutral"];
                       </span>
                     </button>
                   ))}
+                  {/* Custom swatch */}
+                  <button
+                    onClick={() => setDirection("Custom")}
+                    className="flex flex-col items-center gap-1.5 group"
+                    title="Custom"
+                  >
+                    <div
+                      className={`w-[44px] h-[44px] rounded-lg transition-all ${
+                        direction === "Custom"
+                          ? "ring-2 ring-foreground ring-offset-2"
+                          : "hover:scale-105"
+                      }`}
+                      style={{
+                        background: isCustom && customValid
+                          ? customHex
+                          : "conic-gradient(from 0deg, #FF0000, #FFFF00, #00FF00, #00FFFF, #0000FF, #FF00FF, #FF0000)",
+                      }}
+                    />
+                    <span className={`text-[11px] transition-colors ${
+                      direction === "Custom" ? "text-foreground font-medium" : "text-foreground/50"
+                    }`}>
+                      Custom
+                    </span>
+                  </button>
                 </div>
               </div>
+
+              {/* Custom color picker (only when Custom is selected) */}
+              {isCustom && (
+                <div className="space-y-2">
+                  <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">
+                    Custom Color
+                  </label>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="color"
+                      value={customValid ? customHex : "#3366FF"}
+                      onChange={(e) => handleColorPickerChange(e.target.value)}
+                      className="w-[44px] h-[44px] cursor-pointer bg-transparent"
+                      style={{
+                        border: "1px solid hsl(var(--foreground) / 0.1)",
+                        borderRadius: "2px",
+                        padding: "2px",
+                      }}
+                    />
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={customHexInput}
+                        onChange={(e) => handleHexInputChange(e.target.value)}
+                        placeholder="#3366FF"
+                        maxLength={7}
+                        className="block w-32 bg-transparent px-3 py-2 font-mono text-sm text-foreground placeholder:text-foreground/30 outline-none transition-colors"
+                        style={{
+                          border: `1px solid hsl(var(--foreground) / ${
+                            !customValid && customHexInput.length > 1 ? "0.4" : "0.1"
+                          })`,
+                          borderRadius: "2px",
+                        }}
+                        onFocus={(e) => {
+                          e.currentTarget.style.borderColor = "hsl(var(--foreground) / 0.4)";
+                        }}
+                        onBlur={(e) => {
+                          e.currentTarget.style.borderColor = `hsl(var(--foreground) / ${
+                            !customValid && customHexInput.length > 1 ? "0.4" : "0.1"
+                          })`;
+                        }}
+                      />
+                      {!customValid && customHexInput.length > 1 && (
+                        <p className="text-[11px] text-destructive mt-1">Invalid HEX format</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Generate */}
               <button
@@ -391,6 +497,11 @@ const groupOrder = ["Tokens", "Accent Scale", "Tint Scale", "Neutral"];
                   ) : (
                     <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-[2px] text-foreground/50" style={{ border: "1px solid hsl(var(--foreground) / 0.1)" }}>
                       Not AA
+                    </span>
+                  )}
+                  {showAdjustmentNote && (
+                    <span className="text-[11px] text-foreground/65 italic">
+                      {palette.adjustmentNote}
                     </span>
                   )}
                 </div>
