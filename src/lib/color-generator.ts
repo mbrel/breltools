@@ -687,19 +687,11 @@ function buildCustomPalette(
       primaryIdx = bestIdx;
     }
   } else {
-  // ─── Custom + Mood: shift relative to natural custom anchor ───
+  // ─── Custom + Mood: use mood anchor step, not natural luminance ───
 
-  const naturalAnchorIdx = findClosestLuminanceIndex(L0);
-
-  let targetIdx = naturalAnchorIdx;
-
-  if (mood === "Calm" || mood === "Playful") {
-    targetIdx = Math.max(0, naturalAnchorIdx - 1);
-  }
-
-  if (mood === "Bold" || mood === "Serious") {
-    targetIdx = Math.min(accentScale.length - 1, naturalAnchorIdx + 1);
-  }
+  // Get the mood's target step (same as non-custom directions)
+  const moodAnchorStep = MOOD_ANCHOR[mood as Exclude<Mood, "None">];
+  const targetIdx = closestStepIdx(accentScale, moodAnchorStep);
 
   const targetBg = accentScale[targetIdx].hex;
   const isHighLum = getLuminanceCategory(targetBg) === "high";
