@@ -259,6 +259,7 @@ const ColorGenerator = () => {
   const [palette, setPalette] = useState<Palette>(() => generatePalette("Calm", "Blue"));
   const [activeMood, setActiveMood] = useState<Mood>("Calm");
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const isCustom = direction === "Custom";
   const isNone = mood === "None";
@@ -429,16 +430,15 @@ const ColorGenerator = () => {
                     Custom Color
                   </label>
                   <div className="flex items-center gap-3">
-                    <input
-                      type="color"
-                      value={customValid ? customHex : "#3366FF"}
-                      onChange={(e) => handleColorPickerChange(e.target.value)}
-                      className="w-[44px] h-[44px] cursor-pointer bg-transparent shadow-none"
+                    <button
+                      onClick={() => setPickerOpen(true)}
+                      className="w-[44px] h-[44px] cursor-pointer shrink-0"
                       style={{
+                        backgroundColor: customValid ? customHex : "#3366FF",
                         border: "1px solid hsl(var(--foreground) / 0.1)",
                         borderRadius: "2px",
-                        padding: "2px",
                       }}
+                      title="Open color picker"
                     />
                     <div className="relative">
                       <input
@@ -466,6 +466,48 @@ const ColorGenerator = () => {
                       {!customValid && customHexInput.length > 1 && (
                         <p className="text-[11px] text-destructive mt-1">Invalid HEX format</p>
                       )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Color picker modal */}
+              {pickerOpen && (
+                <div
+                  className="fixed inset-0 flex items-center justify-center z-50"
+                  style={{ backgroundColor: "rgba(0,0,0,0.4)" }}
+                  onClick={() => setPickerOpen(false)}
+                >
+                  <div
+                    className="w-full max-w-[480px] mx-4 p-6"
+                    style={{
+                      backgroundColor: "hsl(var(--popover))",
+                      borderRadius: "16px",
+                      boxShadow: "0 25px 50px -12px rgba(0,0,0,0.25)",
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="flex flex-col items-center gap-4">
+                      <input
+                        type="color"
+                        value={customValid ? customHex : "#3366FF"}
+                        onChange={(e) => handleColorPickerChange(e.target.value)}
+                        className="w-full cursor-pointer bg-transparent"
+                        style={{
+                          height: "200px",
+                          border: "none",
+                          padding: 0,
+                        }}
+                      />
+                      <div className="flex items-center justify-between w-full">
+                        <span className="font-mono text-sm text-foreground/65">{customHex}</span>
+                        <button
+                          onClick={() => setPickerOpen(false)}
+                          className="bg-foreground text-background px-4 py-1.5 text-sm font-medium rounded-[2px] hover:opacity-90 transition-opacity"
+                        >
+                          Done
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
