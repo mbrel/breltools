@@ -398,11 +398,6 @@ const ColorGenerator = () => {
                           backgroundColor: DIRECTION_SWATCHES[d],
                         }}
                       />
-                      <span className={`text-[11px] transition-colors ${
-                        direction === d ? "text-foreground font-medium" : "text-foreground/50"
-                      }`}>
-                        {d}
-                      </span>
                     </button>
                   ))}
                   {/* Custom swatch */}
