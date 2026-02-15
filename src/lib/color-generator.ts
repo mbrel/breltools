@@ -862,9 +862,14 @@ export function generatePalette(
   const hex = customHex || "#3366FF"; // fallback
   const chromaMult = isNone ? 1.0 : ACCENT_CHROMA_MULT[mood];
   const surfaceCap = isNone ? 0.018 : SURFACE_CHROMA_CAP[mood];
-  const lShift = isNone ? 0.0 : MOOD_L_SHIFT[mood];
-
-  // Build custom palette (tries customHex as primary first)
+  
+  // Disable global luminance shift for Custom + Mood
+  let lShift = isNone ? 0.0 : MOOD_L_SHIFT[mood];
+  
+  if (!isNone) {
+    lShift = 0;
+  }
+  
   const palette = buildCustomPalette(hex, mood, chromaMult, surfaceCap, lShift);
 
   // ─── Accessibility adjustment loop (all custom modes) ───
