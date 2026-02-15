@@ -435,7 +435,7 @@ const ColorGenerator = () => {
                       type="color"
                       value={customValid ? customHex : "#3366FF"}
                       onChange={(e) => handleColorPickerChange(e.target.value)}
-                      className="w-[44px] h-[44px] cursor-pointer bg-transparent"
+                      className="w-[44px] h-[44px] cursor-pointer bg-transparent shadow-none"
                       style={{
                         border: "1px solid hsl(var(--foreground) / 0.1)",
                         borderRadius: "2px",
