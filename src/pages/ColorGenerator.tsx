@@ -358,7 +358,7 @@ const ColorGenerator = () => {
             <div className="md:w-1/2 space-y-12 md:pr-0 lg:pr-16">
               {/* Mood */}
               <div className="space-y-2">
-                <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">Mood</label>
+                <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">Intent</label>
                 <div className="flex flex-wrap gap-1.5">
                   {MOODS.map((m) => (
                     <button
