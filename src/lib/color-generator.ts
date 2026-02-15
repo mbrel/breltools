@@ -644,8 +644,16 @@ function buildCustomPalette(
   const isNone = mood === "None";
   const isNeon = mood === "Playful";
   
-  // Generate accent scale using standard logic (not custom positioning)
-  const accentScale = generateAccentScale(h0, chromaMult, lShift, false, isNeon, "Custom");
+  // ─── Different scale generation for Mood vs No Mood ───
+  let accentScale: ScaleStep[];
+  
+  if (isNone) {
+    // NO MOOD: Use custom-positioned scale (preserves exact color)
+    accentScale = generateCustomAccentScale(customHex, chromaMult, lShift);
+  } else {
+    // WITH MOOD: Use standard scale with custom hue (enables mood differentiation)
+    accentScale = generateAccentScale(h0, chromaMult, lShift, false, isNeon, "Custom");
+  }
   
   const tintScale = generateTintScale(h0, surfaceCap, false);
   const neutralScale = generateNeutralScale(h0, false);
@@ -657,37 +665,42 @@ function buildCustomPalette(
   let colorAdjusted = false;
 
   if (mood === "None") {
-    // ─── Custom + No Mood: try to match the input color ───
-    const [inputL, inputC, inputH] = hexToOklch(customHex);
-    
-    // Find closest luminance match in the generated scale
-    let closestIdx = 0;
-    let minDist = Math.abs(hexToOklch(accentScale[0].hex)[0] - inputL);
-    
-    for (let i = 1; i < accentScale.length; i++) {
-      const [scaleL] = hexToOklch(accentScale[i].hex);
-      const dist = Math.abs(scaleL - inputL);
-      if (dist < minDist) {
-        minDist = dist;
-        closestIdx = i;
+  // ─── Custom + No Mood: preserve exact custom color ───
+  const textColor = pickForeground(customHex, onDark, onLight);
+  const directContrast = contrastRatio(textColor, customHex);
+  const anchorIndex = findClosestLuminanceIndex(L0);
+
+  if (directContrast >= 4.5) {
+    // Use exact custom color
+    primaryBg = customHex.toUpperCase();
+    textOnPrimary = textColor;
+    primaryIdx = anchorIndex;
+  } else {
+    // Custom color doesn't pass contrast - find nearest in scale that does
+    colorAdjusted = true;
+    let bestIdx = anchorIndex;
+    let bestDist = Infinity;
+    let bestBg = accentScale[anchorIndex].hex;
+    let bestFg = textColor;
+
+    for (let i = 0; i < accentScale.length; i++) {
+      const bg = accentScale[i].hex;
+      const fg = pickForeground(bg, onDark, onLight);
+      if (contrastRatio(fg, bg) >= 4.5) {
+        const dist = Math.abs(i - anchorIndex);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = i;
+          bestBg = bg;
+          bestFg = fg;
+        }
       }
     }
-    
-    const candidateBg = accentScale[closestIdx].hex;
-    const candidateFg = pickForeground(candidateBg, onDark, onLight);
-    
-    if (contrastRatio(candidateFg, candidateBg) >= 4.5) {
-      primaryBg = candidateBg;
-      textOnPrimary = candidateFg;
-      primaryIdx = closestIdx;
-    } else {
-      // Find nearest passing color
-      colorAdjusted = true;
-      const resolved = resolveButtonBg(accentScale, closestIdx, onDark, onLight, getLuminanceCategory(candidateBg) === "high");
-      primaryBg = resolved.bgHex;
-      textOnPrimary = resolved.fgHex;
-      primaryIdx = resolved.idx;
-    }
+
+    primaryBg = bestBg;
+    textOnPrimary = bestFg;
+    primaryIdx = bestIdx;
+  }
   } else {
     // ─── Custom + Mood: use standard mood anchors ───
     const anchorStep = MOOD_ANCHOR[mood as Exclude<Mood, "None">];
