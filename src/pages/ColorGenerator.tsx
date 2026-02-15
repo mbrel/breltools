@@ -17,6 +17,14 @@ import {
   DIRECTION_SWATCHES,
 } from "@/lib/color-generator";
 
+const MOOD_LABELS: Record<Mood, string> = {
+  Calm: "Calm",
+  Bold: "Bold",
+  Playful: "Playful",
+  Serious: "Serious",
+  None: "No mood",
+};
+
 // ─── HEX validation ───
 
 const HEX_REGEX = /^#[0-9A-Fa-f]{6}$/;
@@ -361,7 +369,7 @@ const ColorGenerator = () => {
                           : "bg-transparent text-foreground/65 hover:text-foreground"
                       }`}
                     >
-                      {m}
+                      {MOOD_LABELS[m]}
                     </button>
                   ))}
                 </div>
