@@ -18,10 +18,10 @@ import {
 } from "@/lib/color-generator";
 
 const MOOD_LABELS: Record<Mood, string> = {
-  Calm: "Calm",
+  Calm: "Soft",
   Bold: "Bold",
-  Playful: "Playful",
-  Serious: "Serious",
+  Playful: "Bright",
+  Serious: "Grounded",
   None: "No mood",
 };
 
