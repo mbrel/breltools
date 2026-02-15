@@ -27,6 +27,25 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <main className="flex-1">
+      {/* Top menu */}
+        <div className="flex justify-end pt-0 mb-12">
+          <nav className="flex gap-4">
+            <NavLink
+              to="/color-generator"
+              className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
+              activeClassName="text-foreground"
+            >
+              Color Generator
+            </NavLink>
+            <NavLink
+              to="/"
+              className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
+              activeClassName="text-foreground"
+            >
+              PX → Tailwind
+            </NavLink>
+          </nav>
+        </div>
         <div className="mx-auto max-w-[1200px] px-6 md:px-12 lg:px-32 py-16 sm:py-24">
           {/* Hero */}
           <header className="mb-16 sm:mb-28">
