@@ -665,36 +665,36 @@ function buildCustomPalette(
   let colorAdjusted = false;
 
   if (mood === "None") {
-  // ─── Custom + No Mood: preserve exact custom color ───
-  const textColor = pickForeground(customHex, onDark, onLight);
-  const directContrast = contrastRatio(textColor, customHex);
-  const anchorIndex = findClosestLuminanceIndex(L0);
-
-  if (directContrast >= 4.5) {
-    // Use exact custom color
-    primaryBg = customHex.toUpperCase();
-    textOnPrimary = textColor;
-    primaryIdx = anchorIndex;
-  } else {
-    // Custom color doesn't pass contrast - find nearest in scale that does
-    colorAdjusted = true;
-    let bestIdx = anchorIndex;
-    let bestDist = Infinity;
-    let bestBg = accentScale[anchorIndex].hex;
-    let bestFg = textColor;
-
-    for (let i = 0; i < accentScale.length; i++) {
-      const bg = accentScale[i].hex;
-      const fg = pickForeground(bg, onDark, onLight);
-      if (contrastRatio(fg, bg) >= 4.5) {
-        const dist = Math.abs(i - anchorIndex);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestIdx = i;
-          bestBg = bg;
-          bestFg = fg;
+    // ─── Custom + No Mood: preserve exact custom color ───
+    const textColor = pickForeground(customHex, onDark, onLight);
+    const directContrast = contrastRatio(textColor, customHex);
+    const anchorIndex = findClosestLuminanceIndex(L0);
+  
+    if (directContrast >= 4.5) {
+      // Use exact custom color
+      primaryBg = customHex.toUpperCase();
+      textOnPrimary = textColor;
+      primaryIdx = anchorIndex;
+    } else {
+      // Custom color doesn't pass contrast - find nearest in scale that does
+      colorAdjusted = true;
+      let bestIdx = anchorIndex;
+      let bestDist = Infinity;
+      let bestBg = accentScale[anchorIndex].hex;
+      let bestFg = textColor;
+  
+      for (let i = 0; i < accentScale.length; i++) {
+        const bg = accentScale[i].hex;
+        const fg = pickForeground(bg, onDark, onLight);
+        if (contrastRatio(fg, bg) >= 4.5) {
+          const dist = Math.abs(i - anchorIndex);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestIdx = i;
+            bestBg = bg;
+            bestFg = fg;
+          }
         }
-      }
     }
 
     primaryBg = bestBg;
