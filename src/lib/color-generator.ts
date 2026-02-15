@@ -423,6 +423,51 @@ function findPassingStep(
   return null;
 }
 
+// ─── Custom Direction: Luminance-Anchored Scale Generators ───
+
+function findClosestIndex(arr: number[], target: number): number {
+  let bestIdx = 0;
+  let bestDist = Math.abs(arr[0] - target);
+  for (let i = 1; i < arr.length; i++) {
+    const dist = Math.abs(arr[i] - target);
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestIdx = i;
+    }
+  }
+  return bestIdx;
+}
+
+function generateCustomAccentScale(
+  customHex: string,
+  L0: number,
+  C0: number,
+  h0: number,
+): { scale: ScaleStep[]; anchorIndex: number } {
+  const anchorIndex = findClosestIndex(ACCENT_L, L0);
+
+  const scale: ScaleStep[] = ACCENT_STEPS.map((step, i) => {
+    if (i === anchorIndex) {
+      return { step, hex: customHex.toUpperCase() };
+    }
+    const delta = i - anchorIndex;
+    const L = clamp(L0 + delta * 0.08, 0.10, 0.99);
+    const C = clamp(C0 + delta * -0.02, 0, 0.4);
+    return { step, hex: oklchToHex(L, C, h0) };
+  });
+
+  return { scale, anchorIndex };
+}
+
+function generateCustomTintScale(L0: number, C0: number, h0: number): ScaleStep[] {
+  const offsets = [0.25, 0.18, 0.12, 0.06];
+  return TINT_STEPS.map((step, i) => {
+    const L = clamp(L0 + offsets[i], 0.90, 0.99);
+    const C = Math.min(C0 * 0.5, 0.03);
+    return { step, hex: oklchToHex(L, C, h0) };
+  });
+}
+
 // ─── Core Palette Builder ───
 
 function buildPaletteCore(
@@ -596,57 +641,172 @@ export function generatePalette(
   const surfaceCap = isNone ? 0.018 : SURFACE_CHROMA_CAP[mood];
   const lShift = isNone ? 0.0 : MOOD_L_SHIFT[mood];
 
-  // ─── Standard generation (non-None or non-Custom) ───
-  if (!isNone || !isCustom) {
-    const palette = buildPaletteCore(
-      hue, chromaMult, surfaceCap, lShift,
-      isNeutralDirection, isNeon, direction, mood,
-    );
-    return palette;
-  }
+  // ─── Custom direction with customHex: luminance-anchored generation ───
+  if (isCustom && customHex) {
+    const [L0, C0, h0] = hexToOklch(customHex);
+    const { scale: accentScale, anchorIndex } = generateCustomAccentScale(customHex, L0, C0, h0);
+    const tintScale = generateCustomTintScale(L0, C0, h0);
+    const neutralScale = generateNeutralScale(h0, false);
+    const { onDark, onLight, paper, textStrong, textMuted } = neutralScale;
 
-  // ─── None + Custom: generate with accessibility adjustment loop ───
-  let currentChromaMult = 1.0;
-  let currentLShift = 0.0;
-  let adjusted = false;
+    // ─── Primary: start from anchor, walk darker if needed ───
+    let primaryIdx = anchorIndex;
+    let primaryBg = accentScale[primaryIdx].hex;
+    let textOnPrimary = pickForeground(primaryBg, onDark, onLight);
+    let adjusted = false;
 
-  for (let attempt = 0; attempt < 30; attempt++) {
-    const palette = buildPaletteCore(
-      hue, currentChromaMult, surfaceCap, currentLShift,
-      false, false, direction, mood,
-    );
-
-    if (checkAllContrast(palette)) {
-      return {
-        ...palette,
-        colorAdjusted: adjusted,
-        adjustmentNote: adjusted
-          ? "Color adjusted to meet accessibility"
-          : "Generated from selected colour",
-      };
+    if (contrastRatio(textOnPrimary, primaryBg) < 4.5) {
+      // Walk to darker steps
+      for (let i = primaryIdx + 1; i < accentScale.length; i++) {
+        const bg = accentScale[i].hex;
+        const fg = pickForeground(bg, onDark, onLight);
+        if (contrastRatio(fg, bg) >= 4.5) {
+          primaryIdx = i;
+          primaryBg = bg;
+          textOnPrimary = fg;
+          break;
+        }
+      }
     }
 
-    // Mark as adjusted from now on
-    adjusted = true;
+    // If still failing, apply minimal adjustments
+    if (contrastRatio(textOnPrimary, primaryBg) < 4.5) {
+      adjusted = true;
+      let adjC = C0;
+      let adjL = L0;
+      for (let attempt = 0; attempt < 30; attempt++) {
+        // Try progressively darker steps with adjusted values
+        const delta = primaryIdx - anchorIndex;
+        const L = clamp(adjL + delta * 0.08, 0.10, 0.99);
+        const C = clamp(adjC + delta * -0.02, 0, 0.4);
+        const bg = oklchToHex(L, C, h0);
+        const fg = pickForeground(bg, onDark, onLight);
+        if (contrastRatio(fg, bg) >= 4.5) {
+          primaryBg = bg;
+          textOnPrimary = fg;
+          break;
+        }
+        if (adjC > 0.02) {
+          adjC -= 0.02;
+        } else {
+          adjL -= 0.02;
+        }
+      }
+    }
 
-    // Strategy: reduce chroma first, then adjust luminance
-    if (currentChromaMult > 0.05) {
-      currentChromaMult = Math.max(0, currentChromaMult - 0.05);
+    // Hover/pressed from next darker steps
+    const hoverIdx = Math.min(primaryIdx + 1, accentScale.length - 1);
+    const pressedIdx = Math.min(primaryIdx + 2, accentScale.length - 1);
+    const isHighLum = getLuminanceCategory(primaryBg) === "high";
+    const hoverResolved = resolveButtonBg(accentScale, hoverIdx, onDark, onLight, isHighLum);
+    const pressedResolved = resolveButtonBg(accentScale, pressedIdx, onDark, onLight, isHighLum);
+
+    // Secondary
+    let secondaryBg = tintScale[2].hex;
+    let textOnSecondary = pickForeground(secondaryBg, onDark, onLight);
+    if (contrastRatio(textOnSecondary, secondaryBg) < 4.5) {
+      secondaryBg = tintScale[1].hex;
+      textOnSecondary = pickForeground(secondaryBg, onDark, onLight);
+      if (contrastRatio(textOnSecondary, secondaryBg) < 4.5) {
+        secondaryBg = tintScale[0].hex;
+        textOnSecondary = pickForeground(secondaryBg, onDark, onLight);
+      }
+    }
+    let secondaryHover = tintScale[3].hex;
+    let textOnSecondaryHover = pickForeground(secondaryHover, onDark, onLight);
+    if (contrastRatio(textOnSecondaryHover, secondaryHover) < 4.5) {
+      secondaryHover = tintScale[2].hex;
+      textOnSecondaryHover = pickForeground(secondaryHover, onDark, onLight);
+    }
+    let secondaryPressed = tintScale[3].hex;
+    let textOnSecondaryPressed = pickForeground(secondaryPressed, onDark, onLight);
+    if (contrastRatio(textOnSecondaryPressed, secondaryPressed) < 4.5) {
+      secondaryPressed = tintScale[2].hex;
+      textOnSecondaryPressed = pickForeground(secondaryPressed, onDark, onLight);
+    }
+
+    // Link
+    const linkSearchStart = isHighLum ? 8 : 7;
+    let linkStep = findPassingStep(accentScale, paper, linkSearchStart, "darker");
+    if (!linkStep) linkStep = findPassingStep(accentScale, paper, 7, "darker");
+    if (!linkStep) linkStep = accentScale[accentScale.length - 1];
+    const linkHex = linkStep.hex;
+    const linkStepIdx = accentScale.findIndex((s) => s.step === linkStep!.step);
+    const linkHoverIdx = Math.min(linkStepIdx + 1, accentScale.length - 1);
+    let finalLinkHover = accentScale[linkHoverIdx].hex;
+    if (contrastRatio(finalLinkHover, paper) < 4.5) finalLinkHover = linkHex;
+
+    // Tertiary
+    const tertiaryHoverBg = tintScale[1].hex;
+    const tertiaryActiveBg = tintScale[2].hex;
+    let tertiaryText = linkHex;
+    if (contrastRatio(tertiaryText, paper) < 4.5) {
+      const passing = findPassingStep(accentScale, paper, 7, "darker");
+      if (passing) tertiaryText = passing.hex;
+    }
+    if (contrastRatio(tertiaryText, tertiaryHoverBg) < 4.5) {
+      const passing = findPassingStep(accentScale, tertiaryHoverBg, 8, "darker");
+      if (passing) tertiaryText = passing.hex;
+    }
+    if (contrastRatio(tertiaryText, tertiaryActiveBg) < 4.5) {
+      const passing = findPassingStep(accentScale, tertiaryActiveBg, 8, "darker");
+      if (passing) tertiaryText = passing.hex;
+    }
+    const tertiaryBorder = interpolateHex(tertiaryText, neutralScale.surface, 0.6);
+
+    // Banner
+    const bannerBg = tintScale[0].hex;
+    const bannerBorder = tintScale[2].hex;
+    const bannerTitle = textStrong;
+    let bannerBody = textMuted;
+    if (contrastRatio(bannerBody, bannerBg) < 4.5) bannerBody = textStrong;
+
+    // Adjustment note
+    const customInScale = accentScale.some((s) => s.hex === customHex.toUpperCase());
+    let adjustmentNote: string;
+    if (adjusted) {
+      adjustmentNote = "Color adjusted to meet accessibility";
     } else {
-      currentLShift -= 0.02;
+      adjustmentNote = "Generated from selected colour";
     }
+
+    return {
+      accentScale,
+      tintScale,
+      neutralScale,
+      primary: primaryBg,
+      primaryHover: hoverResolved.bgHex,
+      primaryPressed: pressedResolved.bgHex,
+      secondary: secondaryBg,
+      secondaryHover,
+      secondaryPressed,
+      tertiary: tertiaryText,
+      tertiaryBorder,
+      tertiaryHoverBg,
+      tertiaryActiveBg,
+      link: linkHex,
+      linkHover: finalLinkHover,
+      bannerBg,
+      bannerBorder,
+      bannerTitle,
+      bannerBody,
+      textOnPrimary,
+      textOnSecondary,
+      textOnPrimaryHover: hoverResolved.fgHex,
+      textOnPrimaryPressed: pressedResolved.fgHex,
+      textOnSecondaryHover,
+      textOnSecondaryPressed,
+      colorAdjusted: adjusted,
+      adjustmentNote,
+    };
   }
 
-  // Fallback: return best effort
-  const fallback = buildPaletteCore(
-    hue, currentChromaMult, surfaceCap, currentLShift,
-    false, false, direction, mood,
+  // ─── Standard generation (all other directions / moods) ───
+  const palette = buildPaletteCore(
+    hue, chromaMult, surfaceCap, lShift,
+    isNeutralDirection, isNeon, direction, mood,
   );
-  return {
-    ...fallback,
-    colorAdjusted: true,
-    adjustmentNote: "Color adjusted to meet accessibility",
-  };
+  return palette;
 }
 
 // ─── Palette Colors (for grid display) ───
