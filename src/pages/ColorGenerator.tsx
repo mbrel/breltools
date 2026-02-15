@@ -70,6 +70,10 @@ function PaletteSection({
                 }}
               />
               <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-[12px] text-foreground">{c.label}</p>
+                  <p className="font-mono text-[11px] text-foreground/65">{c.hex}</p>
+                </div>
                 <button
                   onClick={() => onCopy(c.hex, globalIdx)}
                   className="text-foreground/75 hover:text-foreground transition-colors p-0.5"
