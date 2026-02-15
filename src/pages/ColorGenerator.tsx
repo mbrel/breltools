@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { Copy, Check } from "@phosphor-icons/react";
 import { LinkedinLogo } from "@phosphor-icons/react";
+import { HSVColorPicker } from "@/components/HSVColorPicker";
 import { NavLink } from "@/components/NavLink";
 import logoSvg from "@/assets/logo.svg";
 import {
@@ -471,44 +472,29 @@ const ColorGenerator = () => {
                 </div>
               )}
 
-              {/* Color picker modal */}
+              {/* HSV color picker overlay */}
               {pickerOpen && (
                 <div
-                  className="fixed inset-0 flex items-center justify-center z-50"
-                  style={{ backgroundColor: "rgba(0,0,0,0.4)" }}
+                  className="fixed inset-0 z-40"
                   onClick={() => setPickerOpen(false)}
-                >
+                />
+              )}
+              {pickerOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
                   <div
-                    className="w-full max-w-[480px] mx-4 p-6"
+                    className="pointer-events-auto w-full max-w-[420px] mx-4 p-5"
                     style={{
                       backgroundColor: "hsl(var(--popover))",
-                      borderRadius: "16px",
+                      borderRadius: "12px",
                       boxShadow: "0 25px 50px -12px rgba(0,0,0,0.25)",
+                      border: "1px solid hsl(var(--foreground) / 0.1)",
                     }}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <div className="flex flex-col items-center gap-4">
-                      <input
-                        type="color"
-                        value={customValid ? customHex : "#3366FF"}
-                        onChange={(e) => handleColorPickerChange(e.target.value)}
-                        className="w-full cursor-pointer bg-transparent"
-                        style={{
-                          height: "200px",
-                          border: "none",
-                          padding: 0,
-                        }}
-                      />
-                      <div className="flex items-center justify-between w-full">
-                        <span className="font-mono text-sm text-foreground/65">{customHex}</span>
-                        <button
-                          onClick={() => setPickerOpen(false)}
-                          className="bg-foreground text-background px-4 py-1.5 text-sm font-medium rounded-[2px] hover:opacity-90 transition-opacity"
-                        >
-                          Done
-                        </button>
-                      </div>
-                    </div>
+                    <HSVColorPicker
+                      value={customValid ? customHex : "#3366FF"}
+                      onChange={handleColorPickerChange}
+                    />
                   </div>
                 </div>
               )}
