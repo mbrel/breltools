@@ -32,7 +32,7 @@ const Index = () => {
           <div className="flex justify-end pt-0 mb-12">
             <nav className="flex gap-4">
               <NavLink
-                to="/"
+                to="/color-generator"
                 end
                 className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
                 activeClassName="text-foreground"
