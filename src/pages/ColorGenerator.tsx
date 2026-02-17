@@ -322,14 +322,14 @@ const ColorGenerator = () => {
           <div className="flex justify-end pt-0 mb-12">
             <nav className="flex gap-4">
               <NavLink
-                to="/color-generator"
+                to="/"
                 className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
                 activeClassName="text-foreground"
               >
                 Color Generator
               </NavLink>
               <NavLink
-                to="/"
+                to="/px-to-tailwind"
                 className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
                 activeClassName="text-foreground"
               >
