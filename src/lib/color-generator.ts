@@ -695,12 +695,12 @@ function buildCustomPalette(
             bestFg = fg;
           }
         }
-    }
+      }
 
-    primaryBg = bestBg;
-    textOnPrimary = bestFg;
-    primaryIdx = bestIdx;
-  }
+      primaryBg = bestBg;
+      textOnPrimary = bestFg;
+      primaryIdx = bestIdx;
+    }
   } else {
     // ─── Custom + Mood: use standard mood anchors ───
     const anchorStep = MOOD_ANCHOR[mood as Exclude<Mood, "None">];
