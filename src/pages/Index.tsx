@@ -33,14 +33,13 @@ const Index = () => {
             <nav className="flex gap-4">
               <NavLink
                 to="/color-generator"
-                end
                 className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
                 activeClassName="text-foreground"
               >
                 Color Generator
               </NavLink>
               <NavLink
-                to="/px-to-tailwind"
+                to="/"
                 className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
                 activeClassName="text-foreground"
               >
