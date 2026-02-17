@@ -1,18 +1,43 @@
 
 
-## Bug Fix: ReferenceError crashing the Color Generator page
+## Bug Fix: Mismatched Braces in `buildCustomPalette`
 
 ### Problem
+The preview cannot build because of a **brace nesting error** in `src/lib/color-generator.ts` around lines 678-703 inside the `buildCustomPalette` function.
 
-The page crashes with `ReferenceError: Cannot access 'ke' before initialization`. This happens because `DIRECTION_SWATCHES` (line 648) is an immediately-invoked function expression (IIFE) that runs at module load time and references `COLOR_DIRECTIONS` (line 643). While both are declared with `const`, the bundler (Vite/Rollup) may reorder these declarations during minification, causing a temporal dead zone error.
+The `for` loop (line 686) is missing its proper closing brace -- the `}` on line 698 is at the wrong indentation level, causing the `else` block (line 678) to close prematurely. This results in a syntax/parse error during the Vite build.
 
 ### Fix
+Re-indent lines 698-703 so that:
 
-Convert `DIRECTION_SWATCHES` from an eagerly-evaluated IIFE to a lazily-computed value by moving `COLOR_DIRECTIONS` and `HUE_MAP` declarations before the IIFE, or more robustly, by pre-computing the swatch values inline without referencing `COLOR_DIRECTIONS`.
+1. The `for` loop body closes at the correct nesting level (inside the `else` block)
+2. The `else` block closes after the assignment statements (`primaryBg`, `textOnPrimary`, `primaryIdx`)
+3. The outer `if (mood === "None")` block closes properly before the `} else {` on line 704
 
-**Approach**: Move the `MOODS` and `COLOR_DIRECTIONS` export declarations from lines 641-646 to the top of the file (right after `HUE_MAP` around line 63), so they are guaranteed to be initialized before the IIFE at the bottom runs. This is the minimal change and keeps all behavior identical.
+### Corrected structure (lines 686-704)
+
+```text
+      for (let i = 0; i < accentScale.length; i++) {
+        const bg = accentScale[i].hex;
+        const fg = pickForeground(bg, onDark, onLight);
+        if (contrastRatio(fg, bg) >= 4.5) {
+          const dist = Math.abs(i - anchorIndex);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestIdx = i;
+            bestBg = bg;
+            bestFg = fg;
+          }
+        }
+      }                          // closes for loop
+
+      primaryBg = bestBg;
+      textOnPrimary = bestFg;
+      primaryIdx = bestIdx;
+    }                            // closes else block
+  } else {                       // Custom + Mood branch
+```
 
 ### Files to change
-
-`src/lib/color-generator.ts` -- move lines 641-646 (`MOODS` and `COLOR_DIRECTIONS`) to right after the `HUE_MAP` declaration block (around line 63), before any code that could reference them.
+- `src/lib/color-generator.ts` -- fix indentation of the closing brace on line 698 and ensure all braces align correctly through line 704.
 
