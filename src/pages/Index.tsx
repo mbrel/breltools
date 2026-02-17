@@ -39,7 +39,7 @@ const Index = () => {
                 Color Generator
               </NavLink>
               <NavLink
-                to="/"
+                to="/px-to-tailwind"
                 className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
                 activeClassName="text-foreground"
               >
