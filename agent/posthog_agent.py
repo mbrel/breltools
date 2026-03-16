@@ -46,6 +46,11 @@ def is_internal_event(event: dict) -> bool:
     return False
 
 
+def is_internal_session(recording: dict) -> bool:
+    url = recording.get('start_url', '') or ''
+    return any(p in url for p in INTERNAL_URL_PATTERNS)
+
+
 # ─── PostHog helpers ──────────────────────────────────────────────────────────
 
 def ph_get_paginated(endpoint, params=None, max_pages=5):
@@ -76,7 +81,12 @@ def collect_posthog():
         name = e.get('event', 'unknown')
         event_summary[name] = event_summary.get(name, 0) + 1
 
-    recordings = ph_get_paginated('session_recordings/', params={'limit': 100}, max_pages=3)
+    all_recordings = ph_get_paginated('session_recordings/', params={'limit': 100}, max_pages=3)
+    filtered_recordings = [r for r in all_recordings if not is_internal_session(r)]
+    filtered_session_count = len(all_recordings) - len(filtered_recordings)
+    if filtered_session_count:
+        print(f'   Filtered out {filtered_session_count} internal session recordings')
+
     sessions = [
         {
             'duration_s':     r.get('recording_duration'),
@@ -88,7 +98,7 @@ def collect_posthog():
             'activity_score': r.get('activity_score'),
             'start_time':     r.get('start_time'),
         }
-        for r in recordings
+        for r in filtered_recordings
     ]
 
     vitals_raw = [e for e in raw_events if e.get('event') == '$web_vitals']
