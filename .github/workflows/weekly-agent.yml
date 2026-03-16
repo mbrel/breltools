@@ -1,0 +1,43 @@
+name: Weekly Brel Tools Optimisation Report
+
+on:
+  schedule:
+    - cron: '0 8 1,15 * *'
+  workflow_dispatch:
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install anthropic requests python-dotenv
+
+      - name: Run agent in report mode
+        env:
+          POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
+          POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OWNER_IP: ${{ secrets.OWNER_IP }}
+        run: python agent/posthog_agent.py --report
+
+      - name: Display report in job summary
+        run: cat agent/latest-report.md >> $GITHUB_STEP_SUMMARY
+
+      - name: Commit report to repo
+        run: |
+          git config user.name "breltools-agent[bot]"
+          git config user.email "breltools-agent@users.noreply.github.com"
+          git add agent/latest-report.md agent/posthog_data.json
+          git diff --cached --quiet || git commit -m "Weekly report $(date +'%Y-W%V')"
+          git push
