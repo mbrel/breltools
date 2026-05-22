@@ -346,7 +346,7 @@ const ColorGenerator = () => {
           </div>
 
           {/* Hero */}
-          <header className="mb-16 sm:mb-28">
+          <header className="mb-10 sm:mb-16">
             <h1 className="font-display text-5xl sm:text-[56px] font-semibold leading-[1.1] tracking-tight text-foreground">
               Color
               <br />
@@ -358,7 +358,7 @@ const ColorGenerator = () => {
           </header>
 
           {/* Divider */}
-          <div className="mb-16 sm:mb-24" style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
+          <div className="mb-10 sm:mb-16" style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
 
           {/* Two-column tool */}
           <div className="flex flex-col md:flex-row md:gap-12 lg:gap-0">
