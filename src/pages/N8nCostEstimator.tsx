@@ -24,7 +24,7 @@ const N8nCostEstimator = () => {
   const [status, setStatus] = useState<Status>("idle");
   const [result, setResult] = useState<string | null>(null);
 
-  const canSubmit = description.trim().length > 0 && volume.trim().length > 0;
+  const canSubmit = description.trim().length > 0;
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -47,9 +47,9 @@ const N8nCostEstimator = () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          description: `${description.trim()} Frequency: ${frequency}. Volume: ${volume} items per execution.`,
+          description: `${description.trim()} Frequency: ${frequency}.${volume ? ` Scale: ${volume} items per execution.` : ""}`,
           frequency,
-          volume: parseInt(volume, 10) || 1,
+          ...(volume ? { volume: parseInt(volume, 10) } : {}),
         }),
       });
 
