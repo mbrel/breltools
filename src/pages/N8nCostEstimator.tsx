@@ -3,24 +3,81 @@ import { LinkedinLogo, Paperclip } from "@phosphor-icons/react";
 import { NavLink } from "@/components/NavLink";
 import logoSvg from "@/assets/logo.svg";
 
-const FREQUENCY_OPTIONS = [
-  { value: "once", label: "One-off" },
-  { value: "hourly", label: "Hourly" },
-  { value: "daily", label: "Daily" },
-  { value: "weekly", label: "Weekly" },
-  { value: "monthly", label: "Monthly" },
-];
-
 const WEBHOOK_URL = "https://mbrel.app.n8n.cloud/webhook/estimate-workflow-cost";
 
 type Status = "idle" | "loading" | "success" | "error" | "rate_limited";
+
+const renderResult = (text: string) => {
+  const notesIndex = text.search(/key notes?:/i);
+  const tableText = notesIndex !== -1 ? text.slice(0, notesIndex) : text;
+  const notesText = notesIndex !== -1 ? text.slice(notesIndex) : "";
+
+  const tableLines = tableText.split("\n");
+
+  const renderedLines = tableLines.map((line, i) => {
+    const trimmed = line.trim();
+    if (!trimmed) return null;
+
+    // Separator lines
+    if (/^[─\-═]{3,}/.test(trimmed)) {
+      return <div key={i} style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.15)" }} className="my-3" />;
+    }
+
+    // "Based on:" line
+    if (/^based on:/i.test(trimmed)) {
+      return <p key={i} className="text-xs text-foreground/40 mt-1">{trimmed}</p>;
+    }
+
+    // Line items with price — e.g. "Starter Cloud   $20.00 / mo"
+    const priceMatch = trimmed.match(/^(.+?)\s{2,}(\$[\d,.]+\s*\/\s*mo)$/);
+    if (priceMatch) {
+      const label = priceMatch[1].trim();
+      const price = priceMatch[2].trim();
+      const isTotal = /total estimate/i.test(label);
+      return (
+        <div key={i} className="flex justify-between items-baseline">
+          <span className={`text-sm ${isTotal ? "text-foreground font-medium" : "text-foreground/65"}`}>{label}</span>
+          <span className={`text-sm tabular-nums ${isTotal ? "text-foreground font-medium" : "text-foreground/65"}`}>{price}</span>
+        </div>
+      );
+    }
+
+    // Category headers (short lines with no price)
+    return (
+      <p key={i} className="text-xs font-medium uppercase tracking-widest text-foreground/35 pt-3 first:pt-0">
+        {trimmed}
+      </p>
+    );
+  });
+
+  const noteLines = notesText
+    .replace(/key notes?:/i, "")
+    .split("\n")
+    .map(l => l.trim())
+    .filter(Boolean);
+
+  return (
+    <div className="space-y-1">
+      {renderedLines}
+      {noteLines.length > 0 && (
+        <div className="space-y-3 pt-6">
+          <p className="text-xs font-medium uppercase tracking-widest text-foreground/35">Key notes</p>
+          {noteLines.map((note, i) => (
+            <p key={i} className="text-sm text-foreground/65 leading-relaxed">
+              {note.replace(/^[-•]\s*/, "")}
+            </p>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 const N8nCostEstimator = () => {
   const [description, setDescription] = useState("");
   const [fileName, setFileName] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [frequency, setFrequency] = useState("daily");
-  const [volume, setVolume] = useState("");
+  const [executions, setExecutions] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [result, setResult] = useState<string | null>(null);
 
@@ -47,9 +104,8 @@ const N8nCostEstimator = () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          description: `${description.trim()} Frequency: ${frequency}.${volume ? ` Scale: ${volume} items per execution.` : ""}`,
-          frequency,
-          ...(volume ? { volume: parseInt(volume, 10) } : {}),
+          description: `${description.trim()}${executions ? ` Expected monthly executions: ${executions}.` : ""}`,
+          ...(executions ? { volume: parseInt(executions, 10) } : {}),
         }),
       });
 
@@ -114,7 +170,7 @@ const N8nCostEstimator = () => {
               Cost Estimator
             </h1>
             <p className="mt-4 text-base text-foreground/65">
-              Paste your workflow URL or describe what it does — get a monthly cost breakdown in seconds.
+              Describe your workflow or attach the JSON export — get a monthly cost breakdown in seconds.
             </p>
           </header>
 
@@ -135,7 +191,7 @@ const N8nCostEstimator = () => {
                   <textarea
                     value={fileName ? `[${fileName}]` : description}
                     onChange={(e) => { setDescription(e.target.value); setFileName(null); }}
-                    placeholder="Describe what your workflow does and which services it uses — Gmail, Slack, OpenAI, Notion, etc. Or attach the exported JSON."
+                    placeholder="Describe what your workflow does and which services it uses — Gmail, Slack, OpenAI, Notion, etc. Or paste the exported JSON, or attach it below."
                     rows={5}
                     className="block w-full bg-transparent px-4 py-3 pb-10 text-sm text-foreground placeholder:text-foreground/50 outline-none transition-colors resize-none"
                     style={{ border: "1px solid hsl(var(--foreground) / 0.1)", borderRadius: "2px" }}
@@ -160,47 +216,25 @@ const N8nCostEstimator = () => {
                 </div>
               </div>
 
-              {/* Frequency */}
+              {/* Executions */}
               <div className="space-y-2">
                 <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">
-                  How often does it run?
-                </label>
-                <div className="flex flex-wrap gap-1.5">
-                  {FREQUENCY_OPTIONS.map((f) => (
-                    <button
-                      key={f.value}
-                      onClick={() => setFrequency(f.value)}
-                      className={`px-2.5 py-0.5 text-sm font-medium rounded-[2px] transition-colors ${
-                        frequency === f.value
-                          ? "bg-foreground text-background"
-                          : "bg-transparent text-foreground/65 hover:text-foreground"
-                      }`}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Volume */}
-              <div className="space-y-2">
-                <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">
-                  What's the scale?
+                  How many times a month will it run?
                 </label>
                 <input
                   type="text"
                   inputMode="numeric"
-                  value={volume}
+                  value={executions}
                   onChange={(e) => {
-                    if (/^\d*$/.test(e.target.value)) setVolume(e.target.value);
+                    if (/^\d*$/.test(e.target.value)) setExecutions(e.target.value);
                   }}
-                  placeholder="e.g. 3000"
+                  placeholder="e.g. 30"
                   className="block w-56 bg-transparent px-4 py-3 text-4xl font-sans text-foreground placeholder:text-foreground/30 outline-none transition-colors"
                   style={{ border: "1px solid hsl(var(--foreground) / 0.1)", borderRadius: "2px" }}
                   onFocus={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.4)")}
                   onBlur={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.1)")}
                 />
-                <p className="text-xs text-foreground/55">How much does it process each time it runs? e.g. 3,000 emails, 50 Notion rows, 1 Slack message</p>
+                <p className="text-xs text-foreground/55">30 = once a day · 720 = once an hour · 1 = one-off</p>
               </div>
 
               {/* Button */}
@@ -272,22 +306,10 @@ const N8nCostEstimator = () => {
               )}
 
               {status === "success" && result && (
-                <div className="space-y-4">
-                  <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">
-                    Cost breakdown
-                  </label>
-                  <div
-                    className="p-5 text-sm text-foreground/80 leading-relaxed whitespace-pre-wrap font-mono"
-                    style={{
-                      border: "1px solid hsl(var(--foreground) / 0.1)",
-                      borderRadius: "2px",
-                      fontSize: "12px",
-                      lineHeight: "1.7",
-                    }}
-                  >
-                    {result}
-                  </div>
-                  <p className="text-xs text-foreground/35">
+                <div className="space-y-6">
+                  <p className="text-xs font-medium uppercase tracking-widest text-foreground/35">Cost breakdown</p>
+                  {renderResult(result)}
+                  <p className="text-xs text-foreground/35 pt-2">
                     Estimates are indicative. Verify against official pricing pages before making financial decisions.
                   </p>
                 </div>
