@@ -234,10 +234,21 @@ const N8nCostEstimator = () => {
                     borderRadius: "2px",
                   }}
                 >
-                  <p className="text-sm font-medium text-foreground">Something went wrong.</p>
-                  <p className="text-sm text-foreground/65">
-                    The estimator couldn't process your request. Try again in a moment.
-                  </p>
+                  {description.trim().startsWith("http") ? (
+                    <>
+                      <p className="text-sm font-medium text-foreground">That URL isn't accessible.</p>
+                      <p className="text-sm text-foreground/65">
+                        The workflow URL needs to be publicly published. If it requires a login, export the workflow instead — open it in n8n, click the menu (⋮) and choose Download. Then paste the JSON here.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm font-medium text-foreground">Something went wrong.</p>
+                      <p className="text-sm text-foreground/65">
+                        The estimator couldn't process your request. Try again in a moment.
+                      </p>
+                    </>
+                  )}
                 </div>
               )}
 
