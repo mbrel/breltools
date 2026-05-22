@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { LinkedinLogo, Paperclip } from "@phosphor-icons/react";
+import ReactMarkdown from "react-markdown";
 import { NavLink } from "@/components/NavLink";
 import logoSvg from "@/assets/logo.svg";
 
@@ -7,71 +8,6 @@ const WEBHOOK_URL = "https://mbrel.app.n8n.cloud/webhook/estimate-workflow-cost"
 
 type Status = "idle" | "loading" | "success" | "error" | "rate_limited";
 
-const renderResult = (text: string) => {
-  const notesIndex = text.search(/key notes?:/i);
-  const tableText = notesIndex !== -1 ? text.slice(0, notesIndex) : text;
-  const notesText = notesIndex !== -1 ? text.slice(notesIndex) : "";
-
-  const tableLines = tableText.split("\n");
-
-  const renderedLines = tableLines.map((line, i) => {
-    const trimmed = line.trim();
-    if (!trimmed) return null;
-
-    // Separator lines
-    if (/^[─\-═]{3,}/.test(trimmed)) {
-      return <div key={i} style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.15)" }} className="my-3" />;
-    }
-
-    // "Based on:" line
-    if (/^based on:/i.test(trimmed)) {
-      return <p key={i} className="text-xs text-foreground/40 mt-1">{trimmed}</p>;
-    }
-
-    // Line items with price — e.g. "Starter Cloud   $20.00 / mo"
-    const priceMatch = trimmed.match(/^(.+?)\s{2,}(\$[\d,.]+\s*\/\s*mo)$/);
-    if (priceMatch) {
-      const label = priceMatch[1].trim();
-      const price = priceMatch[2].trim();
-      const isTotal = /total estimate/i.test(label);
-      return (
-        <div key={i} className="flex justify-between items-baseline">
-          <span className={`text-sm ${isTotal ? "text-foreground font-medium" : "text-foreground/65"}`}>{label}</span>
-          <span className={`text-sm tabular-nums ${isTotal ? "text-foreground font-medium" : "text-foreground/65"}`}>{price}</span>
-        </div>
-      );
-    }
-
-    // Category headers (short lines with no price)
-    return (
-      <p key={i} className="text-xs font-medium uppercase tracking-widest text-foreground/35 pt-3 first:pt-0">
-        {trimmed}
-      </p>
-    );
-  });
-
-  const noteLines = notesText
-    .replace(/key notes?:/i, "")
-    .split("\n")
-    .map(l => l.trim())
-    .filter(Boolean);
-
-  return (
-    <div className="space-y-1">
-      {renderedLines}
-      {noteLines.length > 0 && (
-        <div className="space-y-3 pt-6">
-          <p className="text-xs font-medium uppercase tracking-widest text-foreground/35">Key notes</p>
-          {noteLines.map((note, i) => (
-            <p key={i} className="text-sm text-foreground/65 leading-relaxed">
-              {note.replace(/^[-•]\s*/, "")}
-            </p>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
 
 const N8nCostEstimator = () => {
   const [description, setDescription] = useState("");
@@ -320,7 +256,23 @@ const N8nCostEstimator = () => {
               {status === "success" && result && (
                 <div className="space-y-6">
                   <p className="text-xs font-medium uppercase tracking-widest text-foreground/35">Cost breakdown</p>
-                  {renderResult(result)}
+                  <div className="prose prose-sm max-w-none text-foreground/80
+                    [&_h1]:text-base [&_h1]:font-medium [&_h1]:text-foreground [&_h1]:mb-2 [&_h1]:mt-4
+                    [&_h2]:text-sm [&_h2]:font-medium [&_h2]:text-foreground [&_h2]:mb-2 [&_h2]:mt-4
+                    [&_h3]:text-xs [&_h3]:font-medium [&_h3]:uppercase [&_h3]:tracking-widest [&_h3]:text-foreground/40 [&_h3]:mb-2 [&_h3]:mt-4
+                    [&_p]:text-sm [&_p]:leading-relaxed [&_p]:text-foreground/70
+                    [&_li]:text-sm [&_li]:text-foreground/70 [&_li]:leading-relaxed
+                    [&_ul]:space-y-1 [&_ul]:my-2
+                    [&_strong]:text-foreground [&_strong]:font-medium
+                    [&_table]:w-full [&_table]:text-sm [&_table]:border-collapse
+                    [&_th]:text-left [&_th]:text-xs [&_th]:uppercase [&_th]:tracking-widest [&_th]:text-foreground/40 [&_th]:pb-2 [&_th]:font-medium
+                    [&_td]:py-1.5 [&_td]:text-foreground/70 [&_td]:text-sm
+                    [&_tr]:border-b [&_tr]:[border-color:hsl(var(--foreground)/0.06)]
+                    [&_code]:text-xs [&_code]:text-foreground/60 [&_code]:bg-transparent
+                    [&_blockquote]:border-l [&_blockquote]:[border-color:hsl(var(--foreground)/0.15)] [&_blockquote]:pl-3 [&_blockquote]:text-foreground/50 [&_blockquote]:italic
+                  ">
+                    <ReactMarkdown>{result}</ReactMarkdown>
+                  </div>
                   <p className="text-xs text-foreground/35 pt-2">
                     Estimates are indicative. Verify against official pricing pages before making financial decisions.
                   </p>
