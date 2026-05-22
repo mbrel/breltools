@@ -134,7 +134,7 @@ const N8nCostEstimator = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <main className="flex-1">
-        <div className="mx-auto max-w-[1200px] px-6 md:px-12 lg:px-32 py-16 sm:py-24">
+        <div className="mx-auto max-w-[1200px] px-6 md:px-12 lg:px-32 py-8 sm:py-12">
           {/* Top menu */}
           <div className="flex justify-end pt-0 mb-12">
             <nav className="flex gap-4">
