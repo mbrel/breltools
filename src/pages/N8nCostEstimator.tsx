@@ -155,7 +155,7 @@ const N8nCostEstimator = () => {
               {/* Volume */}
               <div className="space-y-2">
                 <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">
-                  How many items per run?
+                  How many items does it process per execution?
                 </label>
                 <input
                   type="text"
