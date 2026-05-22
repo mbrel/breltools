@@ -88,7 +88,18 @@ const N8nCostEstimator = () => {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (ev) => {
-      setDescription(ev.target?.result as string);
+      try {
+        const json = JSON.parse(ev.target?.result as string);
+        const name = json.name || "Unnamed workflow";
+        const nodes: { type?: string; name?: string }[] = json.nodes || [];
+        const nodeTypes = nodes
+          .map((n) => n.type?.replace("n8n-nodes-base.", "").replace("@n8n/n8n-nodes-langchain.", "") || n.name)
+          .filter(Boolean);
+        const summary = `Workflow: "${name}". Nodes: ${nodeTypes.join(", ")}.`;
+        setDescription(summary);
+      } catch {
+        setDescription(ev.target?.result as string);
+      }
       setFileName(file.name);
     };
     reader.readAsText(file);
