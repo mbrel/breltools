@@ -133,7 +133,7 @@ const N8nCostEstimator = () => {
               {/* Frequency */}
               <div className="space-y-2">
                 <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">
-                  Frequency
+                  How often does it run?
                 </label>
                 <div className="flex flex-wrap gap-1.5">
                   {FREQUENCY_OPTIONS.map((f) => (
