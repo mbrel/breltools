@@ -8,6 +8,7 @@ import posthog from "posthog-js";
 import { PostHogProvider } from "posthog-js/react";
 import Index from "./pages/Index";
 import ColorGenerator from "./pages/ColorGenerator";
+import N8nCostEstimator from "./pages/N8nCostEstimator";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -34,6 +35,7 @@ const App = () => {
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<ColorGenerator />} />
+              <Route path="/n8n-cost-estimator" element={<N8nCostEstimator />} />
               <Route path="/px-to-tailwind" element={<Index />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />

@@ -40,6 +40,13 @@ const Index = () => {
                 Color Generator
               </NavLink>
               <NavLink
+                to="/n8n-cost-estimator"
+                className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
+                activeClassName="text-foreground"
+              >
+                n8n Cost Estimator
+              </NavLink>
+              <NavLink
                 to="/px-to-tailwind"
                 className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
                 activeClassName="text-foreground"
