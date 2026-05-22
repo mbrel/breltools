@@ -121,7 +121,7 @@ const N8nCostEstimator = () => {
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Paste your published n8n workflow URL, or describe what it does and which services it uses — Gmail, Slack, OpenAI, Notion, etc."
+                  placeholder="Paste your published workflow URL, paste the exported JSON, or describe what it does and which services it uses — Gmail, Slack, OpenAI, Notion, etc."
                   rows={5}
                   className="block w-full bg-transparent px-4 py-3 text-sm text-foreground placeholder:text-foreground/50 outline-none transition-colors resize-none"
                   style={{ border: "1px solid hsl(var(--foreground) / 0.1)", borderRadius: "2px" }}
