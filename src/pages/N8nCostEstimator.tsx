@@ -185,7 +185,7 @@ const N8nCostEstimator = () => {
               {/* Volume */}
               <div className="space-y-2">
                 <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">
-                  How many items does it process per execution?
+                  What's the scale?
                 </label>
                 <input
                   type="text"
@@ -194,13 +194,13 @@ const N8nCostEstimator = () => {
                   onChange={(e) => {
                     if (/^\d*$/.test(e.target.value)) setVolume(e.target.value);
                   }}
-                  placeholder="e.g. 100"
+                  placeholder="e.g. 3000"
                   className="block w-56 bg-transparent px-4 py-3 text-4xl font-sans text-foreground placeholder:text-foreground/30 outline-none transition-colors"
                   style={{ border: "1px solid hsl(var(--foreground) / 0.1)", borderRadius: "2px" }}
                   onFocus={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.4)")}
                   onBlur={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.1)")}
                 />
-                <p className="text-xs text-foreground/55">Emails, rows, messages, API calls…</p>
+                <p className="text-xs text-foreground/55">How much does it process each time it runs? e.g. 3,000 emails, 50 Notion rows, 1 Slack message</p>
               </div>
 
               {/* Button */}
