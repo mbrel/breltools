@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { LinkedinLogo } from "@phosphor-icons/react";
+import { useState, useRef } from "react";
+import { LinkedinLogo, Paperclip } from "@phosphor-icons/react";
 import { NavLink } from "@/components/NavLink";
 import logoSvg from "@/assets/logo.svg";
 
@@ -17,12 +17,25 @@ type Status = "idle" | "loading" | "success" | "error" | "rate_limited";
 
 const N8nCostEstimator = () => {
   const [description, setDescription] = useState("");
+  const [fileName, setFileName] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [frequency, setFrequency] = useState("daily");
   const [volume, setVolume] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [result, setResult] = useState<string | null>(null);
 
   const canSubmit = description.trim().length > 0 && volume.trim().length > 0;
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setDescription(ev.target?.result as string);
+      setFileName(file.name);
+    };
+    reader.readAsText(file);
+  };
 
   const handleEstimate = async () => {
     if (!canSubmit) return;
@@ -118,16 +131,33 @@ const N8nCostEstimator = () => {
                 <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">
                   Your Workflow
                 </label>
-                <textarea
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Paste your published workflow URL, paste the exported JSON, or describe what it does and which services it uses — Gmail, Slack, OpenAI, Notion, etc."
-                  rows={5}
-                  className="block w-full bg-transparent px-4 py-3 text-sm text-foreground placeholder:text-foreground/50 outline-none transition-colors resize-none"
-                  style={{ border: "1px solid hsl(var(--foreground) / 0.1)", borderRadius: "2px" }}
-                  onFocus={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.4)")}
-                  onBlur={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.1)")}
-                />
+                <div className="relative">
+                  <textarea
+                    value={fileName ? `[${fileName}]` : description}
+                    onChange={(e) => { setDescription(e.target.value); setFileName(null); }}
+                    placeholder="Describe what your workflow does and which services it uses — Gmail, Slack, OpenAI, Notion, etc. Or attach the exported JSON."
+                    rows={5}
+                    className="block w-full bg-transparent px-4 py-3 pb-10 text-sm text-foreground placeholder:text-foreground/50 outline-none transition-colors resize-none"
+                    style={{ border: "1px solid hsl(var(--foreground) / 0.1)", borderRadius: "2px" }}
+                    onFocus={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.4)")}
+                    onBlur={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.1)")}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="absolute bottom-3 right-3 text-foreground/40 hover:text-foreground/70 transition-colors"
+                    title="Attach workflow JSON"
+                  >
+                    <Paperclip size={16} />
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".json"
+                    className="hidden"
+                    onChange={handleFileUpload}
+                  />
+                </div>
               </div>
 
               {/* Frequency */}
@@ -234,21 +264,10 @@ const N8nCostEstimator = () => {
                     borderRadius: "2px",
                   }}
                 >
-                  {description.trim().startsWith("http") ? (
-                    <>
-                      <p className="text-sm font-medium text-foreground">That URL isn't accessible.</p>
-                      <p className="text-sm text-foreground/65">
-                        The workflow URL needs to be publicly published. If it requires a login, export the workflow instead — open it in n8n, click the menu (⋮) and choose Download. Then paste the JSON here.
-                      </p>
-                    </>
-                  ) : (
-                    <>
-                      <p className="text-sm font-medium text-foreground">Something went wrong.</p>
-                      <p className="text-sm text-foreground/65">
-                        The estimator couldn't process your request. Try again in a moment.
-                      </p>
-                    </>
-                  )}
+                  <p className="text-sm font-medium text-foreground">Something went wrong.</p>
+                  <p className="text-sm text-foreground/65">
+                    The estimator couldn't process your request. Try again in a moment — or export your workflow from n8n (⋮ → Download) and attach the JSON file.
+                  </p>
                 </div>
               )}
 
