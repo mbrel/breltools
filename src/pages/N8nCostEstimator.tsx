@@ -115,6 +115,7 @@ const N8nCostEstimator = () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          sessionId: `web-${Date.now()}-${Math.random().toString(36).slice(2)}`,
           description: `${description.trim()}${executions ? ` Expected monthly executions: ${executions}.` : ""}`,
           ...(executions ? { volume: parseInt(executions, 10) } : {}),
         }),
