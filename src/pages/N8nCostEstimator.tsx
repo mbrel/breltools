@@ -123,7 +123,7 @@ const N8nCostEstimator = () => {
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Paste your published n8n workflow URL, or describe what it does and which services it uses — Gmail, Slack, OpenAI, Notion, etc."
                   rows={5}
-                  className="block w-full bg-transparent px-4 py-3 text-sm text-foreground placeholder:text-foreground/30 outline-none transition-colors resize-none"
+                  className="block w-full bg-transparent px-4 py-3 text-sm text-foreground placeholder:text-foreground/50 outline-none transition-colors resize-none"
                   style={{ border: "1px solid hsl(var(--foreground) / 0.1)", borderRadius: "2px" }}
                   onFocus={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.4)")}
                   onBlur={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.1)")}
@@ -153,9 +153,9 @@ const N8nCostEstimator = () => {
               </div>
 
               {/* Volume */}
-              <div className="space-y-2 w-fit">
+              <div className="space-y-2">
                 <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">
-                  Items per execution
+                  How many items per run?
                 </label>
                 <input
                   type="text"
@@ -165,12 +165,12 @@ const N8nCostEstimator = () => {
                     if (/^\d*$/.test(e.target.value)) setVolume(e.target.value);
                   }}
                   placeholder="e.g. 100"
-                  className="block w-40 bg-transparent px-4 py-3 text-4xl font-sans text-foreground placeholder:text-foreground/30 outline-none transition-colors"
+                  className="block w-56 bg-transparent px-4 py-3 text-4xl font-sans text-foreground placeholder:text-foreground/30 outline-none transition-colors"
                   style={{ border: "1px solid hsl(var(--foreground) / 0.1)", borderRadius: "2px" }}
                   onFocus={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.4)")}
                   onBlur={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.1)")}
                 />
-                <p className="text-xs text-foreground/40">Emails, rows, messages, API calls…</p>
+                <p className="text-xs text-foreground/55">Emails, rows, messages, API calls…</p>
               </div>
 
               {/* Button */}
