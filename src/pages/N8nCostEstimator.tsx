@@ -46,6 +46,8 @@ const parseCostText = (text: string): ParsedBreakdown => {
     if (inNotes) {
       // Skip lines that are markdown headers, table rows, or too short
       if (line.startsWith("#") || line.includes("|")) continue;
+      // Skip follow-up questions and offers to help
+      if (/\?$/.test(line) || /would you like|want me to|shall i|can i help|let me know|feel free|any question/i.test(line)) continue;
       const cleaned = stripMarkdown(line.replace(/^[-•*\d.]+\s*/, ""));
       if (cleaned.length > 20) notes.push(cleaned);
       continue;
