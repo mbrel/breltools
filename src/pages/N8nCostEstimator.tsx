@@ -83,9 +83,10 @@ const parseCostText = (text: string): ParsedBreakdown => {
           continue;
         }
 
-        // Skip header-like rows and multi-scenario rows
-        if (/tier|model|provider|source|type|fits|included|per run|tokens/i.test(label)) continue;
-        if (/pro |enterprise|turbo|gpt-3|gpt-4 |free rss|paid api|twilio/i.test(label)) continue;
+        // Skip header-like rows and multi-scenario rows (but never skip n8n platform rows)
+        const isN8nPlatform = /n8n|starter|pro cloud|enterprise cloud/i.test(label);
+        if (!isN8nPlatform && /tier|model|provider|source|type|fits|included|per run|tokens/i.test(label)) continue;
+        if (!isN8nPlatform && /turbo|gpt-3|gpt-4 |free rss|paid api/i.test(label)) continue;
 
         const key = label.toLowerCase().replace(/[^a-z0-9]/g, "");
         itemMap.set(key, { label, cost });
@@ -353,7 +354,7 @@ const N8nCostEstimator = () => {
               {/* Executions */}
               <div className="space-y-2">
                 <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">
-                  How many times a month will it run?
+                  Expected monthly runs
                 </label>
                 <input
                   type="text"
@@ -368,7 +369,7 @@ const N8nCostEstimator = () => {
                   onFocus={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.4)")}
                   onBlur={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.1)")}
                 />
-                <p className="text-xs text-foreground/55">30 = once a day · 720 = once an hour · 1 = one-off</p>
+                <p className="text-xs text-foreground/55">Scheduled daily: 30 · Hourly: 720 · Webhook: depends on traffic · Leave blank if unsure</p>
               </div>
 
               {/* Button */}
@@ -429,15 +430,26 @@ const N8nCostEstimator = () => {
                 </div>
               )}
 
-              {status === "success" && result && (
-                <div className="space-y-6">
-                  <p className="text-xs font-medium uppercase tracking-widest text-foreground/65">Cost breakdown</p>
-                  <CostBreakdown result={result} />
-                  <p className="text-xs text-foreground/35 pt-2">
-                    Estimates are indicative. Verify against official pricing pages before making financial decisions.
-                  </p>
-                </div>
-              )}
+              {status === "success" && result && (() => {
+                const parsed = parseCostText(result);
+                const hasStructured = parsed.platform || parsed.services.length > 0 || parsed.total;
+                return (
+                  <div
+                    className="space-y-6 px-6 py-6 rounded-[2px]"
+                    style={{ backgroundColor: "hsl(40 20% 97%)" }}
+                  >
+                    <p className="text-xs font-medium uppercase tracking-widest text-foreground/65">Cost breakdown</p>
+                    {hasStructured ? (
+                      <CostBreakdown result={result} />
+                    ) : (
+                      <pre className="text-sm text-foreground/65 whitespace-pre-wrap font-sans leading-relaxed">{result}</pre>
+                    )}
+                    <p className="text-xs text-foreground/35 pt-2">
+                      Estimates are indicative. Verify against official pricing pages before making financial decisions.
+                    </p>
+                  </div>
+                );
+              })()}
 
             </div>
           </div>
