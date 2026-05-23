@@ -21,7 +21,7 @@ const stripMarkdown = (s: string) =>
   s.replace(/\*\*/g, "").replace(/`/g, "").replace(/#{1,6}\s*/g, "")
    .replace(/[\u{1F300}-\u{1FFFF}]/gu, "").replace(/✅|⚠️|❌|💡|🔧|📊|🏁/g, "").trim();
 
-const NOISY_LABEL = /~|>|❓|\?|cost per|estimated|using .* instead|could reduce|could be|free tier|paid |scenario|low |high |budget|standard|heavy|moderate/i;
+const NOISY_LABEL = /~|>|❓|\?|cost per|using .* instead|could reduce|could be|scenario|low |high |budget|heavy|moderate/i;
 
 const parseCostText = (text: string): ParsedBreakdown => {
   const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
@@ -55,7 +55,7 @@ const parseCostText = (text: string): ParsedBreakdown => {
       continue;
     }
 
-    if (/total/i.test(line)) {
+    if (/total.*estimate|estimate.*total|\*\*total\*\*|grand total/i.test(line) || (line.toLowerCase().startsWith("total") && line.match(/\$/))) {
       const match = line.match(/\$[\d,]+\.?\d*/);
       if (match) total = match[0];
       continue;
