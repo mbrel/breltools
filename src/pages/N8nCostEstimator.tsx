@@ -127,7 +127,10 @@ const CostBreakdown = ({ result }: { result: string }) => {
         <div className="space-y-3 pt-2">
           <p className="text-xs font-medium uppercase tracking-widest text-foreground/35">Key notes</p>
           {notes.map((note, i) => (
-            <p key={i} className="text-sm text-foreground/65 leading-relaxed">{note}</p>
+            <div key={i} className="flex gap-2">
+              <span className="text-foreground/30 mt-0.5">–</span>
+              <p className="text-sm text-foreground/65 leading-relaxed">{note}</p>
+            </div>
           ))}
         </div>
       )}
