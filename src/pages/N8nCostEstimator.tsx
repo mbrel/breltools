@@ -21,32 +21,29 @@ const stripMarkdown = (s: string) =>
   s.replace(/\*\*/g, "").replace(/`/g, "").replace(/#{1,6}\s*/g, "")
    .replace(/[\u{1F300}-\u{1FFFF}]/gu, "").replace(/✅|⚠️|❌|💡|🔧|📊|🏁/g, "").trim();
 
+const NOISY_LABEL = /~|>|❓|\?|cost per|estimated|using .* instead|could reduce|could be|free tier|paid |scenario|low |high |budget|standard|heavy|moderate/i;
+
 const parseCostText = (text: string): ParsedBreakdown => {
   const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
   const dollarRe = /\$[\d,]+\.?\d*/g;
 
-  const allItems: CostLine[] = [];
+  const itemMap = new Map<string, string>(); // label → cost, deduplicates by name
   let total: string | null = null;
   let basedOn: string | null = null;
   const notes: string[] = [];
   let inNotes = false;
 
   for (const line of lines) {
-    // Skip table separator rows and header rows with dashes
     if (/^[\|\-\s]+$/.test(line)) continue;
-    // Skip lines with multiple pipe chars (table rows with multiple columns)
     if ((line.match(/\|/g) || []).length >= 2) continue;
 
-    // Notes section trigger
     if (/key notes?|optimization|tips?:|suggestions?:/i.test(line) && !line.match(dollarRe)) {
       inNotes = true;
       continue;
     }
 
     if (inNotes) {
-      // Skip lines that are markdown headers, table rows, or too short
       if (line.startsWith("#") || line.includes("|")) continue;
-      // Skip follow-up questions and offers to help
       if (/\?$/.test(line) || /would you like|want me to|shall i|can i help|let me know|feel free|any question/i.test(line)) continue;
       const cleaned = stripMarkdown(line.replace(/^[-•*\d.]+\s*/, ""));
       if (cleaned.length > 20) notes.push(cleaned);
@@ -64,28 +61,30 @@ const parseCostText = (text: string): ParsedBreakdown => {
       continue;
     }
 
-    // Only process lines with exactly one dollar amount and a clean label
     const dollars = line.match(/\$[\d,]+\.?\d*/g);
     if (dollars?.length === 1) {
       const label = stripMarkdown(
         line.replace(/\|/g, "").replace(/\$[\d,]+\.?\d*.*/, "").replace(/\s+/g, " ")
       ).trim();
-      // Skip if label looks like a table cell (contains numbers mid-string, backticks, or is very short)
       if (!label || label.length < 3 || /^\d/.test(label) || /~\d/.test(label)) continue;
-      allItems.push({ label, cost: dollars[0] });
+      if (NOISY_LABEL.test(label)) continue;
+      // Deduplicate: use canonical service name as key
+      const key = label.toLowerCase().replace(/[^a-z0-9]/g, "");
+      itemMap.set(key, JSON.stringify({ label, cost: dollars[0] }));
     }
   }
 
-  // Separate platform from services
+  const allItems: CostLine[] = Array.from(itemMap.values()).map(v => JSON.parse(v));
   const platform = allItems.find(i => /n8n|starter|pro cloud|enterprise/i.test(i.label)) ?? null;
   const services = allItems.filter(i => i !== platform);
 
   return { platform, services, total, basedOn, notes: notes.slice(0, 5) };
 };
 
-const fmt = (cost: string) => {
+const fmtCost = (cost: string, withUnit = false) => {
   const num = parseFloat(cost.replace(/[^0-9.]/g, ""));
-  return isNaN(num) ? cost : `$${num.toFixed(2)} / mo`;
+  if (isNaN(num)) return cost;
+  return withUnit ? `$${num.toFixed(2)} / mo` : `$${num.toFixed(2)}`;
 };
 
 const CostBreakdown = ({ result }: { result: string }) => {
@@ -94,27 +93,28 @@ const CostBreakdown = ({ result }: { result: string }) => {
 
   return (
     <div className="space-y-6">
-      {/* Table */}
       {allRows.length > 0 && (
-        <table className="w-full text-sm">
+        <table className="w-full">
           <thead>
             <tr style={{ borderBottom: "0.5px solid hsl(var(--foreground) / 0.15)" }}>
-              <th className="text-left text-xs font-medium uppercase tracking-widest text-foreground/35 pb-2">Service</th>
-              <th className="text-right text-xs font-medium uppercase tracking-widest text-foreground/35 pb-2">Monthly cost</th>
+              <th className="text-left text-xs font-medium uppercase tracking-widest text-foreground/65 pb-2">Service</th>
+              <th className="text-right text-xs font-medium uppercase tracking-widest text-foreground/65 pb-2">/ mo</th>
             </tr>
           </thead>
           <tbody>
             {allRows.map((row, i) => (
-              <tr key={i} style={{ borderBottom: "0.5px solid hsl(var(--foreground) / 0.08)" }}>
-                <td className="py-2 text-foreground/70">{row.label}</td>
-                <td className="py-2 text-right tabular-nums text-foreground/70">{fmt(row.cost)}</td>
+              <tr key={i} style={{ borderBottom: "0.5px solid hsl(var(--foreground) / 0.06)" }}>
+                <td className="py-1.5 text-sm text-foreground/65">{row.label}</td>
+                <td className="py-1.5 text-right tabular-nums text-sm text-foreground/65">{fmtCost(row.cost)}</td>
               </tr>
             ))}
             {total && (
-              <tr>
-                <td className="pt-3 text-sm font-medium text-foreground">Total estimate</td>
-                <td className="pt-3 text-right tabular-nums text-sm font-medium text-foreground">{fmt(total)}</td>
-              </tr>
+              <>
+                <tr style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.15)" }}>
+                  <td className="pt-3 text-sm font-medium text-foreground">Total estimate</td>
+                  <td className="pt-3 text-right tabular-nums text-sm font-medium text-foreground">{fmtCost(total, true)}</td>
+                </tr>
+              </>
             )}
           </tbody>
         </table>
@@ -124,13 +124,12 @@ const CostBreakdown = ({ result }: { result: string }) => {
         <p className="text-xs text-foreground/35">Based on: {basedOn}</p>
       )}
 
-      {/* Key notes */}
       {notes.length > 0 && (
-        <div className="space-y-3 pt-2">
-          <p className="text-xs font-medium uppercase tracking-widest text-foreground/35">Key notes</p>
+        <div className="space-y-2 pt-2">
+          <p className="text-xs font-medium uppercase tracking-widest text-foreground/65">Key notes</p>
           {notes.map((note, i) => (
             <div key={i} className="flex gap-2">
-              <span className="text-foreground/30 mt-0.5">–</span>
+              <span className="text-foreground/30 mt-0.5 shrink-0">–</span>
               <p className="text-sm text-foreground/65 leading-relaxed">{note}</p>
             </div>
           ))}
@@ -380,13 +379,7 @@ const N8nCostEstimator = () => {
               )}
 
               {status === "rate_limited" && (
-                <div
-                  className="p-5 space-y-2"
-                  style={{
-                    border: "1px solid hsl(var(--foreground) / 0.1)",
-                    borderRadius: "2px",
-                  }}
-                >
+                <div className="space-y-2">
                   <p className="text-sm font-medium text-foreground">That's a lot of workflows.</p>
                   <p className="text-sm text-foreground/65">
                     The estimator has hit its daily limit. It resets at midnight UTC — come back tomorrow and we'll have your breakdown ready.
@@ -395,13 +388,7 @@ const N8nCostEstimator = () => {
               )}
 
               {status === "error" && (
-                <div
-                  className="p-5 space-y-2"
-                  style={{
-                    border: "1px solid hsl(var(--foreground) / 0.1)",
-                    borderRadius: "2px",
-                  }}
-                >
+                <div className="space-y-2">
                   <p className="text-sm font-medium text-foreground">Something went wrong.</p>
                   <p className="text-sm text-foreground/65">
                     The estimator couldn't process your request. Try again in a moment — or export your workflow from n8n (⋮ → Download) and attach the JSON file.
@@ -411,7 +398,7 @@ const N8nCostEstimator = () => {
 
               {status === "success" && result && (
                 <div className="space-y-6">
-                  <p className="text-xs font-medium uppercase tracking-widest text-foreground/35">Cost breakdown</p>
+                  <p className="text-xs font-medium uppercase tracking-widest text-foreground/65">Cost breakdown</p>
                   <CostBreakdown result={result} />
                   <p className="text-xs text-foreground/35 pt-2">
                     Estimates are indicative. Verify against official pricing pages before making financial decisions.
