@@ -17,75 +17,68 @@ interface ParsedBreakdown {
   notes: string[];
 }
 
+const stripMarkdown = (s: string) =>
+  s.replace(/\*\*/g, "").replace(/`/g, "").replace(/#{1,6}\s*/g, "")
+   .replace(/[\u{1F300}-\u{1FFFF}]/gu, "").replace(/✅|⚠️|❌|💡|🔧|📊|🏁/g, "").trim();
+
 const parseCostText = (text: string): ParsedBreakdown => {
   const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
-
-  // Extract all lines that contain a dollar amount
-  const costLineRe = /^(.+?)\s{1,}\$?([\d,]+\.?\d*)\s*(?:\/\s*mo)?$/;
   const dollarRe = /\$[\d,]+\.?\d*/g;
 
-  const platform: CostLine[] = [];
-  const services: CostLine[] = [];
+  const allItems: CostLine[] = [];
   let total: string | null = null;
   let basedOn: string | null = null;
   const notes: string[] = [];
   let inNotes = false;
 
   for (const line of lines) {
+    // Skip table separator rows and header rows with dashes
+    if (/^[\|\-\s]+$/.test(line)) continue;
+    // Skip lines with multiple pipe chars (table rows with multiple columns)
+    if ((line.match(/\|/g) || []).length >= 2) continue;
+
     // Notes section trigger
-    if (/key notes?|optimization tips?|tips?:|notes?:/i.test(line) && !line.match(dollarRe)) {
+    if (/key notes?|optimization|tips?:|suggestions?:/i.test(line) && !line.match(dollarRe)) {
       inNotes = true;
       continue;
     }
 
     if (inNotes) {
-      const cleaned = line.replace(/^[-•*\d.]+\s*/, "").replace(/\*\*/g, "").trim();
-      if (cleaned.length > 10) notes.push(cleaned);
+      // Skip lines that are markdown headers, table rows, or too short
+      if (line.startsWith("#") || line.includes("|")) continue;
+      const cleaned = stripMarkdown(line.replace(/^[-•*\d.]+\s*/, ""));
+      if (cleaned.length > 20) notes.push(cleaned);
       continue;
     }
 
-    // Based on line
     if (/based on:/i.test(line)) {
-      basedOn = line.replace(/based on:/i, "").trim();
+      basedOn = stripMarkdown(line.replace(/based on:/i, "").replace(/\|/g, "")).trim();
       continue;
     }
 
-    // Total line
     if (/total/i.test(line)) {
       const match = line.match(/\$[\d,]+\.?\d*/);
       if (match) total = match[0];
       continue;
     }
 
-    // Cost line with dollar amount
+    // Only process lines with exactly one dollar amount and a clean label
     const dollars = line.match(/\$[\d,]+\.?\d*/g);
-    if (dollars && dollars.length > 0) {
-      const cost = dollars[dollars.length - 1];
-      const label = line
-        .replace(/\|/g, "")
-        .replace(/\*\*/g, "")
-        .replace(/\$[\d,]+\.?\d*.*/, "")
-        .replace(/✅|🟢|🟡|🔴|💡|🤖|📡|💬/g, "")
-        .trim()
-        .replace(/\s+/g, " ");
-
-      if (!label || label.length < 2) continue;
-
-      if (/n8n|starter|pro cloud|enterprise/i.test(label)) {
-        platform.push({ label, cost });
-      } else {
-        services.push({ label, cost });
-      }
+    if (dollars?.length === 1) {
+      const label = stripMarkdown(
+        line.replace(/\|/g, "").replace(/\$[\d,]+\.?\d*.*/, "").replace(/\s+/g, " ")
+      ).trim();
+      // Skip if label looks like a table cell (contains numbers mid-string, backticks, or is very short)
+      if (!label || label.length < 3 || /^\d/.test(label) || /~\d/.test(label)) continue;
+      allItems.push({ label, cost: dollars[0] });
     }
   }
 
-  return {
-    platform: platform[0] ?? null,
-    services,
-    total,
-    basedOn,
-    notes: notes.slice(0, 5),
-  };
+  // Separate platform from services
+  const platform = allItems.find(i => /n8n|starter|pro cloud|enterprise/i.test(i.label)) ?? null;
+  const services = allItems.filter(i => i !== platform);
+
+  return { platform, services, total, basedOn, notes: notes.slice(0, 5) };
 };
 
 const fmt = (cost: string) => {
@@ -95,47 +88,43 @@ const fmt = (cost: string) => {
 
 const CostBreakdown = ({ result }: { result: string }) => {
   const { platform, services, total, basedOn, notes } = parseCostText(result);
+  const allRows = [...(platform ? [platform] : []), ...services];
 
   return (
-    <div className="space-y-1">
-      {platform && (
-        <>
-          <p className="text-xs font-medium uppercase tracking-widest text-foreground/35 pb-1">n8n platform</p>
-          <div className="flex justify-between items-baseline pb-3">
-            <span className="text-sm text-foreground/70">{platform.label}</span>
-            <span className="text-sm text-foreground/70 tabular-nums">{fmt(platform.cost)}</span>
-          </div>
-        </>
-      )}
-
-      {services.length > 0 && (
-        <>
-          <p className="text-xs font-medium uppercase tracking-widest text-foreground/35 pb-1">External services</p>
-          {services.map((s, i) => (
-            <div key={i} className="flex justify-between items-baseline">
-              <span className="text-sm text-foreground/70">{s.label}</span>
-              <span className="text-sm text-foreground/70 tabular-nums">{fmt(s.cost)}</span>
-            </div>
-          ))}
-        </>
-      )}
-
-      {total && (
-        <>
-          <div className="my-4" style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.15)" }} />
-          <div className="flex justify-between items-baseline">
-            <span className="text-sm font-medium text-foreground">Total estimate</span>
-            <span className="text-sm font-medium text-foreground tabular-nums">{fmt(total)}</span>
-          </div>
-        </>
+    <div className="space-y-6">
+      {/* Table */}
+      {allRows.length > 0 && (
+        <table className="w-full text-sm">
+          <thead>
+            <tr style={{ borderBottom: "0.5px solid hsl(var(--foreground) / 0.15)" }}>
+              <th className="text-left text-xs font-medium uppercase tracking-widest text-foreground/35 pb-2">Service</th>
+              <th className="text-right text-xs font-medium uppercase tracking-widest text-foreground/35 pb-2">Monthly cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            {allRows.map((row, i) => (
+              <tr key={i} style={{ borderBottom: "0.5px solid hsl(var(--foreground) / 0.08)" }}>
+                <td className="py-2 text-foreground/70">{row.label}</td>
+                <td className="py-2 text-right tabular-nums text-foreground/70">{fmt(row.cost)}</td>
+              </tr>
+            ))}
+            {total && (
+              <tr>
+                <td className="pt-3 text-sm font-medium text-foreground">Total estimate</td>
+                <td className="pt-3 text-right tabular-nums text-sm font-medium text-foreground">{fmt(total)}</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
       )}
 
       {basedOn && (
-        <p className="text-xs text-foreground/35 pt-1">Based on: {basedOn}</p>
+        <p className="text-xs text-foreground/35">Based on: {basedOn}</p>
       )}
 
+      {/* Key notes */}
       {notes.length > 0 && (
-        <div className="space-y-2 pt-6">
+        <div className="space-y-3 pt-2">
           <p className="text-xs font-medium uppercase tracking-widest text-foreground/35">Key notes</p>
           {notes.map((note, i) => (
             <p key={i} className="text-sm text-foreground/65 leading-relaxed">{note}</p>
