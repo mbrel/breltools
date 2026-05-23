@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { LinkedinLogo, Paperclip } from "@phosphor-icons/react";
 import { NavLink } from "@/components/NavLink";
 import logoSvg from "@/assets/logo.svg";
@@ -147,6 +147,14 @@ const CostBreakdown = ({ result }: { result: string }) => {
 };
 
 
+const LOADING_MESSAGES = [
+  "Calculating costs…",
+  "Reading your workflow…",
+  "Looking up service pricing…",
+  "Running the numbers…",
+  "Putting it together…",
+];
+
 const N8nCostEstimator = () => {
   const [description, setDescription] = useState("");
   const [fileName, setFileName] = useState<string | null>(null);
@@ -154,6 +162,20 @@ const N8nCostEstimator = () => {
   const [executions, setExecutions] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [result, setResult] = useState<string | null>(null);
+  const [loadingStep, setLoadingStep] = useState(0);
+  const loadingInterval = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (status === "loading") {
+      setLoadingStep(0);
+      loadingInterval.current = setInterval(() => {
+        setLoadingStep((s) => (s + 1) % LOADING_MESSAGES.length);
+      }, 3000);
+    } else {
+      if (loadingInterval.current) clearInterval(loadingInterval.current);
+    }
+    return () => { if (loadingInterval.current) clearInterval(loadingInterval.current); };
+  }, [status]);
 
   const canSubmit = description.trim().length > 0;
 
@@ -329,7 +351,7 @@ const N8nCostEstimator = () => {
                 disabled={!canSubmit || status === "loading"}
                 className="bg-foreground text-background px-6 py-2.5 text-sm font-medium rounded-[2px] hover:opacity-90 transition-opacity disabled:opacity-30 disabled:cursor-not-allowed"
               >
-                {status === "loading" ? "Estimating…" : "Estimate"}
+                {status === "loading" ? LOADING_MESSAGES[0] : "Estimate"}
               </button>
             </div>
 
@@ -345,7 +367,9 @@ const N8nCostEstimator = () => {
 
               {status === "loading" && (
                 <div className="space-y-3">
-                  <p className="text-sm text-foreground/50">Calculating costs…</p>
+                  <p className="text-sm text-foreground/50 transition-all duration-500">
+                    {LOADING_MESSAGES[loadingStep]}
+                  </p>
                   <div className="space-y-2">
                     {[100, 80, 90, 60].map((w, i) => (
                       <div
