@@ -355,7 +355,7 @@ const N8nCostEstimator = () => {
             <div className="md:w-1/2 md:pl-0 lg:pl-16 mt-12 md:mt-0">
 
               {status === "idle" && (
-                <p className="text-sm text-foreground/30">Your cost breakdown will appear here.</p>
+                <p className="text-lg text-foreground/65">Your cost breakdown will appear here.</p>
               )}
 
               {status === "loading" && (
