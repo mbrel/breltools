@@ -21,29 +21,41 @@ const stripMarkdown = (s: string) =>
   s.replace(/\*\*/g, "").replace(/`/g, "").replace(/#{1,6}\s*/g, "")
    .replace(/[\u{1F300}-\u{1FFFF}]/gu, "").replace(/✅|⚠️|❌|💡|🔧|📊|🏁/g, "").trim();
 
-const NOISY_LABEL = /~|>|❓|\?|cost per|using .* instead|could reduce|could be|scenario|low |high |budget|heavy|moderate/i;
-
 const parseCostText = (text: string): ParsedBreakdown => {
   const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
-  const dollarRe = /\$[\d,]+\.?\d*/g;
 
-  const itemMap = new Map<string, string>(); // label → cost, deduplicates by name
+  const itemMap = new Map<string, CostLine>();
   let total: string | null = null;
   let basedOn: string | null = null;
   const notes: string[] = [];
   let inNotes = false;
+  let inSummaryTable = false;
+
+  // Extract a dollar amount from a string, allowing ~ prefix
+  const extractCost = (s: string) => {
+    const m = s.match(/~?\$[\d,]+\.?\d*/);
+    return m ? m[0].replace("~", "") : null;
+  };
 
   for (const line of lines) {
+    // Separator rows
     if (/^[\|\-\s]+$/.test(line)) continue;
-    if ((line.match(/\|/g) || []).length >= 2) continue;
 
-    if (/key notes?|optimization|tips?:|suggestions?:/i.test(line) && !line.match(dollarRe)) {
+    // Detect summary table (2-column table with Component/Cost or similar)
+    if (/component|service|item/i.test(line) && /cost|price|estimate/i.test(line) && line.includes("|")) {
+      inSummaryTable = true;
+      continue;
+    }
+
+    // Notes/recommendations section
+    if (/recommendation|key notes?|optimization|tips?:|suggestions?:/i.test(line) && !line.includes("$")) {
       inNotes = true;
+      inSummaryTable = false;
       continue;
     }
 
     if (inNotes) {
-      if (line.startsWith("#") || line.includes("|")) continue;
+      if (line.startsWith("#") || line.startsWith("|")) continue;
       if (/\?$/.test(line) || /would you like|want me to|shall i|can i help|let me know|feel free|any question/i.test(line)) continue;
       const cleaned = stripMarkdown(line.replace(/^[-•*\d.]+\s*/, ""));
       if (cleaned.length > 20) notes.push(cleaned);
@@ -55,26 +67,47 @@ const parseCostText = (text: string): ParsedBreakdown => {
       continue;
     }
 
-    if (/total.*estimate|estimate.*total|\*\*total\*\*|grand total/i.test(line) || (line.toLowerCase().startsWith("total") && line.match(/\$/))) {
-      const match = line.match(/\$[\d,]+\.?\d*/);
-      if (match) total = match[0];
+    // Parse 2-column table rows (exactly 2 data cells)
+    if (line.startsWith("|")) {
+      const cells = line.split("|").map(c => c.trim()).filter(Boolean);
+      if (cells.length === 2) {
+        const [rawLabel, rawCost] = cells;
+        const cost = extractCost(rawCost);
+        const label = stripMarkdown(rawLabel);
+
+        if (!cost || !label || label.length < 2) continue;
+
+        // Total row
+        if (/total/i.test(label)) {
+          total = cost;
+          continue;
+        }
+
+        // Skip header-like rows and multi-scenario rows
+        if (/tier|model|provider|source|type|fits|included|per run|tokens/i.test(label)) continue;
+        if (/pro |enterprise|turbo|gpt-3|gpt-4 |free rss|paid api|twilio/i.test(label)) continue;
+
+        const key = label.toLowerCase().replace(/[^a-z0-9]/g, "");
+        itemMap.set(key, { label, cost });
+      }
       continue;
     }
 
+    // Fallback: plain lines with a single dollar amount (non-table)
     const dollars = line.match(/\$[\d,]+\.?\d*/g);
-    if (dollars?.length === 1) {
-      const label = stripMarkdown(
-        line.replace(/\|/g, "").replace(/\$[\d,]+\.?\d*.*/, "").replace(/\s+/g, " ")
-      ).trim();
-      if (!label || label.length < 3 || /^\d/.test(label) || /~\d/.test(label)) continue;
-      if (NOISY_LABEL.test(label)) continue;
-      // Deduplicate: use canonical service name as key
+    if (dollars?.length === 1 && !line.includes("|")) {
+      if (/total.*estimate|estimate.*total|grand total/i.test(line)) {
+        total = dollars[0];
+        continue;
+      }
+      const label = stripMarkdown(line.replace(/\$[\d,]+\.?\d*.*/, "").replace(/\s+/g, " ")).trim();
+      if (!label || label.length < 3) continue;
       const key = label.toLowerCase().replace(/[^a-z0-9]/g, "");
-      itemMap.set(key, JSON.stringify({ label, cost: dollars[0] }));
+      itemMap.set(key, { label, cost: dollars[0] });
     }
   }
 
-  const allItems: CostLine[] = Array.from(itemMap.values()).map(v => JSON.parse(v));
+  const allItems = Array.from(itemMap.values());
   const platform = allItems.find(i => /n8n|starter|pro cloud|enterprise/i.test(i.label)) ?? null;
   const services = allItems.filter(i => i !== platform);
 
