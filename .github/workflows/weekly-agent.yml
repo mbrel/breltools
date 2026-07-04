@@ -1,8 +1,9 @@
 name: Monthly Brel Tools Optimisation Report
 
 on:
-  schedule:
-    - cron: '0 8 1 * *'  # 1st of every month at 08:00 UTC
+  # schedule disabled — re-enable when agent failure is investigated
+  # schedule:
+  #   - cron: '0 8 1 * *'  # 1st of every month at 08:00 UTC
   workflow_dispatch:
 
 jobs:
