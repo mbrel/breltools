@@ -4,7 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Seo } from "@/components/Seo";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import posthog from "posthog-js";
 import { PostHogProvider } from "posthog-js/react";
 import Index from "./pages/Index";
@@ -35,7 +35,8 @@ const App = () => {
           <Sonner />
           <BrowserRouter>
             <Routes>
-              <Route path="/" element={<><Seo title="Accessible Colour Palette Generator | Brel Tools" description="Generate logic-based, accessible colour systems from a base colour and mood. Create production-ready palettes with contrast checks." canonicalPath="/" /><ColorGenerator /></>} />
+              <Route path="/" element={<Navigate to="/colour-generator" replace />} />
+              <Route path="/colour-generator" element={<><Seo title="Accessible Colour Palette Generator | Brel Tools" description="Generate logic-based, accessible colour systems from a base colour and mood. Create production-ready palettes with contrast checks." canonicalPath="/colour-generator" /><ColorGenerator /></>} />
               <Route path="/n8n-cost-estimator" element={<><Seo title="n8n Cost Estimator | Brel Tools" description="Estimate the monthly cost of running an n8n workflow based on executions, runtime and infrastructure assumptions." canonicalPath="/n8n-cost-estimator" /><N8nCostEstimator /></>} />
               <Route path="/px-to-tailwind" element={<><Seo title="PX to Tailwind Converter | Brel Tools" description="Convert pixel values to Tailwind CSS spacing and sizing classes quickly." canonicalPath="/px-to-tailwind" /><Index /></>} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
