@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { Copy, Check } from "@phosphor-icons/react";
 import { LinkedinLogo } from "@phosphor-icons/react";
+import { usePostHog } from "posthog-js/react";
 import { HSVColorPicker } from "@/components/HSVColorPicker";
 import { NavLink } from "@/components/NavLink";
 import logoSvg from "@/assets/logo.svg";
@@ -253,6 +254,7 @@ function PreviewCard({
 // ─── Main Page ───
 
 const ColorGenerator = () => {
+  const posthog = usePostHog();
   const [mood, setMood] = useState<Mood>("Calm");
   const [direction, setDirection] = useState<ColorDirection>("Blue");
   const [customHex, setCustomHex] = useState("#3366FF");
@@ -270,13 +272,15 @@ const ColorGenerator = () => {
     const hex = isCustom && customValid ? customHex : undefined;
     setPalette(generatePalette(mood, direction, hex));
     setActiveMood(mood);
-  }, [mood, direction, customHex, isCustom, customValid]);
+    posthog?.capture("palette_generated", { mood, direction });
+  }, [mood, direction, customHex, isCustom, customValid, posthog]);
 
   const handleCopy = useCallback((hex: string, idx: number) => {
     navigator.clipboard.writeText(hex);
     setCopiedIdx(idx);
     setTimeout(() => setCopiedIdx(null), 600);
-  }, []);
+    posthog?.capture("palette_color_copied");
+  }, [posthog]);
 
   const handleHexInputChange = (value: string) => {
     // Allow typing with or without #
