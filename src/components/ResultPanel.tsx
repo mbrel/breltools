@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { Check, Copy } from "@phosphor-icons/react";
+import { usePostHog } from "posthog-js/react";
 import type { ConversionResult } from "@/lib/converter";
 
 interface ResultPanelProps {
@@ -7,6 +8,7 @@ interface ResultPanelProps {
 }
 
 export function ResultPanel({ result }: ResultPanelProps) {
+  const posthog = usePostHog();
   const [copied, setCopied] = useState(false);
 
   const codeString = result ? `className="${result.closestClass}"` : "";
@@ -15,9 +17,10 @@ export function ResultPanel({ result }: ResultPanelProps) {
     if (!codeString) return;
     navigator.clipboard.writeText(codeString).then(() => {
       setCopied(true);
+      posthog?.capture("px_to_tailwind_class_copied", { class: result?.closestClass });
       setTimeout(() => setCopied(false), 600);
     });
-  }, [codeString]);
+  }, [codeString, posthog, result]);
 
   if (!result) {
     return (

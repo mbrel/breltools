@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { LinkedinLogo, Paperclip } from "@phosphor-icons/react";
+import { usePostHog } from "posthog-js/react";
 import { NavLink } from "@/components/NavLink";
 import logoSvg from "@/assets/logo.svg";
 
@@ -183,6 +184,7 @@ const LOADING_MESSAGES = [
 ];
 
 const N8nCostEstimator = () => {
+  const posthog = usePostHog();
   const [description, setDescription] = useState("");
   const [fileName, setFileName] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -232,6 +234,10 @@ const N8nCostEstimator = () => {
     if (!canSubmit) return;
     setStatus("loading");
     setResult(null);
+    posthog?.capture("n8n_estimate_requested", {
+      via_file: Boolean(fileName),
+      has_executions: Boolean(executions),
+    });
 
     try {
       const res = await fetch(WEBHOOK_URL, {
@@ -246,11 +252,13 @@ const N8nCostEstimator = () => {
 
       if (res.status === 429) {
         setStatus("rate_limited");
+        posthog?.capture("n8n_estimate_result", { outcome: "rate_limited" });
         return;
       }
 
       if (!res.ok) {
         setStatus("error");
+        posthog?.capture("n8n_estimate_result", { outcome: "error" });
         return;
       }
 
@@ -258,11 +266,14 @@ const N8nCostEstimator = () => {
       if (data?.estimation) {
         setResult(data.estimation);
         setStatus("success");
+        posthog?.capture("n8n_estimate_result", { outcome: "success" });
       } else {
         setStatus("error");
+        posthog?.capture("n8n_estimate_result", { outcome: "error" });
       }
     } catch {
       setStatus("error");
+      posthog?.capture("n8n_estimate_result", { outcome: "error" });
     }
   };
 

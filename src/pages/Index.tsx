@@ -1,4 +1,5 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
+import { usePostHog } from "posthog-js/react";
 import { CSSProperty, convert, supportsNegative } from "@/lib/converter";
 import { ResultPanel } from "@/components/ResultPanel";
 import { PropertyPicker } from "@/components/PropertyPicker";
@@ -7,6 +8,7 @@ import { NavLink } from "@/components/NavLink";
 import logoSvg from "@/assets/logo.svg";
 
 const Index = () => {
+  const posthog = usePostHog();
   const [property, setProperty] = useState<CSSProperty>("padding");
   const [rawValue, setRawValue] = useState("");
   const pickerRef = useRef<HTMLButtonElement>(null);
@@ -16,6 +18,17 @@ const Index = () => {
   const isNegativeError = isValid && pxValue < 0 && !supportsNegative(property);
 
   const result = isValid && !isNegativeError ? convert(property, pxValue) : null;
+
+  // There's no submit button here — the tool is fully reactive, so "used it"
+  // means "typed a value and got a result," not a click. Debounced so
+  // rapid keystrokes while typing a number don't each fire their own event.
+  useEffect(() => {
+    if (!result) return;
+    const timer = setTimeout(() => {
+      posthog?.capture("px_to_tailwind_converted", { property, px_value: pxValue });
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [result, property, pxValue, posthog]);
 
   const handleValueChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const v = e.target.value;
