@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from "react";
-import { LinkedinLogo, Paperclip } from "@phosphor-icons/react";
+import { Paperclip } from "@phosphor-icons/react";
 import { usePostHog } from "posthog-js/react";
 import { NavLink } from "@/components/NavLink";
-import logoSvg from "@/assets/logo.svg";
+import { SiteFooter } from "@/components/SiteFooter";
 
 const WEBHOOK_URL = "https://mbrel.app.n8n.cloud/webhook/estimate-workflow-cost";
 
@@ -467,25 +467,7 @@ const N8nCostEstimator = () => {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer>
-        <div className="mx-auto max-w-[1200px] px-6 md:px-12 lg:px-24">
-          <div style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
-          <div className="flex items-center justify-between py-16">
-            <a href="https://martinaperez.com" target="_blank" rel="noopener noreferrer">
-              <img src={logoSvg} alt="Martina Perez" className="h-3 hover:opacity-60 transition-opacity" />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/martinabrel/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-foreground hover:text-foreground/50 transition-colors"
-            >
-              <LinkedinLogo size={20} />
-            </a>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 };

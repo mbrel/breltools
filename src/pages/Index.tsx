@@ -3,9 +3,8 @@ import { usePostHog } from "posthog-js/react";
 import { CSSProperty, convert, supportsNegative } from "@/lib/converter";
 import { ResultPanel } from "@/components/ResultPanel";
 import { PropertyPicker } from "@/components/PropertyPicker";
-import { LinkedinLogo } from "@phosphor-icons/react";
 import { NavLink } from "@/components/NavLink";
-import logoSvg from "@/assets/logo.svg";
+import { SiteFooter } from "@/components/SiteFooter";
 
 const Index = () => {
   const posthog = usePostHog();
@@ -128,25 +127,7 @@ const Index = () => {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer>
-        <div className="mx-auto max-w-[1200px] px-6 md:px-12 lg:px-24">
-          <div style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
-          <div className="flex items-center justify-between py-16">
-            <a href="https://martinaperez.com" target="_blank" rel="noopener noreferrer">
-              <img src={logoSvg} alt="Martina Perez" className="h-3 hover:opacity-60 transition-opacity" />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/martinabrel/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-foreground hover:text-foreground/50 transition-colors"
-            >
-              <LinkedinLogo size={20} />
-            </a>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 };
