@@ -1,7 +1,9 @@
 import { LinkedinLogo } from "@phosphor-icons/react";
+import { usePostHog } from "posthog-js/react";
 import logoSvg from "@/assets/logo.svg";
 
 export function SiteFooter() {
+  const posthog = usePostHog();
   return (
     <footer>
       <div className="mx-auto max-w-[1200px] px-6 md:px-12 lg:px-24">
@@ -9,6 +11,7 @@ export function SiteFooter() {
         <div className="flex items-center justify-between py-16">
           <a
             href="https://martinaperez.com/me"
+            onClick={() => posthog?.capture("attribution_clicked")}
             className="flex items-center gap-2 text-foreground/65 hover:text-foreground transition-colors"
           >
             <img src={logoSvg} alt="" className="h-3" />
