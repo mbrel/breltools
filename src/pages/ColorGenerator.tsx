@@ -3,6 +3,7 @@ import { Copy, Check } from "@phosphor-icons/react";
 import { usePostHog } from "posthog-js/react";
 import { HSVColorPicker } from "@/components/HSVColorPicker";
 import { NavLink } from "@/components/NavLink";
+import { PortfolioLogo } from "@/components/PortfolioLogo";
 import { SiteFooter } from "@/components/SiteFooter";
 import {
   type Mood,

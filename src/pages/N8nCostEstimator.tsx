@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { Paperclip } from "@phosphor-icons/react";
 import { usePostHog } from "posthog-js/react";
 import { NavLink } from "@/components/NavLink";
+import { PortfolioLogo } from "@/components/PortfolioLogo";
 import { SiteFooter } from "@/components/SiteFooter";
 
 const WEBHOOK_URL = "https://mbrel.app.n8n.cloud/webhook/estimate-workflow-cost";

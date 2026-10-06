@@ -5,6 +5,7 @@ import { ResultPanel } from "@/components/ResultPanel";
 import { PropertyPicker } from "@/components/PropertyPicker";
 import { NavLink } from "@/components/NavLink";
 import { SiteFooter } from "@/components/SiteFooter";
+import { PortfolioLogo } from "@/components/PortfolioLogo";
 
 const Index = () => {
   const posthog = usePostHog();
