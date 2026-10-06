@@ -9,6 +9,7 @@ export function PortfolioLogo({ muted = false }: { muted?: boolean }) {
     <a
       href="https://martinaperez.com/"
       aria-label="Martina Pérez, portfolio"
+      data-signature="martina brel"
       className={`signature-write inline-block text-lg ${muted ? "text-foreground/65" : "text-foreground"}`}
       style={{ fontFamily: "'Redacted Script', cursive" }}
     >
