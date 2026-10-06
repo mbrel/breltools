@@ -42,7 +42,8 @@ const Index = () => {
       <main className="flex-1">
         <div className="mx-auto max-w-[1200px] px-6 md:px-12 lg:px-32 py-8 sm:py-12">
           {/* Top menu */}
-          <div className="flex justify-end pt-0 mb-12">
+          <div className="flex items-center justify-between pt-0 mb-12">
+            <PortfolioLogo />
             <nav className="flex gap-4">
               <NavLink
                 to="/"
