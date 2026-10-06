@@ -1,43 +1,35 @@
+# Footer update: match 3D Head Mapper layout
 
+## Problem
+The Brel Tools footer currently shows the logo image and "An experiment by Martina Pérez" grouped on the left (one link), with a LinkedIn icon on the right. The user wants it to match the footer pattern used in 3D Head Mapper:
 
-## Bug Fix: Mismatched Braces in `buildCustomPalette`
+- Signature logo on the **left**, linking to martinaperez.com
+- "An experiment by **Martina Pérez**" on the **right**, where only the name is a link (underlined) to martinaperez.com/me
+- No LinkedIn logo
 
-### Problem
-The preview cannot build because of a **brace nesting error** in `src/lib/color-generator.ts` around lines 678-703 inside the `buildCustomPalette` function.
-
-The `for` loop (line 686) is missing its proper closing brace -- the `}` on line 698 is at the wrong indentation level, causing the `else` block (line 678) to close prematurely. This results in a syntax/parse error during the Vite build.
-
-### Fix
-Re-indent lines 698-703 so that:
-
-1. The `for` loop body closes at the correct nesting level (inside the `else` block)
-2. The `else` block closes after the assignment statements (`primaryBg`, `textOnPrimary`, `primaryIdx`)
-3. The outer `if (mood === "None")` block closes properly before the `} else {` on line 704
-
-### Corrected structure (lines 686-704)
-
-```text
-      for (let i = 0; i < accentScale.length; i++) {
-        const bg = accentScale[i].hex;
-        const fg = pickForeground(bg, onDark, onLight);
-        if (contrastRatio(fg, bg) >= 4.5) {
-          const dist = Math.abs(i - anchorIndex);
-          if (dist < bestDist) {
-            bestDist = dist;
-            bestIdx = i;
-            bestBg = bg;
-            bestFg = fg;
-          }
-        }
-      }                          // closes for loop
-
-      primaryBg = bestBg;
-      textOnPrimary = bestFg;
-      primaryIdx = bestIdx;
-    }                            // closes else block
-  } else {                       // Custom + Mood branch
+## Reference (3D Head Mapper `PortfolioFooter.tsx`)
+```tsx
+<a href="https://martinaperez.com/" className="... hover:opacity-70 transition-opacity">[logo]</a>
+<p className="text-sm text-muted-foreground">
+  An experiment by{" "}
+  <a href="https://martinaperez.com/me" onClick={capture("attribution_clicked")}
+     className="font-semibold underline underline-offset-2 hover:...">
+    Martina Pérez
+  </a>
+</p>
 ```
 
-### Files to change
-- `src/lib/color-generator.ts` -- fix indentation of the closing brace on line 698 and ensure all braces align correctly through line 704.
+## Changes
 
+**File: `src/components/SiteFooter.tsx`** (only file changed)
+
+1. Remove the `LinkedinLogo` import and the LinkedIn anchor.
+2. Left side: keep the logo image wrapped in a link to `https://martinaperez.com/` with the existing `hover:opacity-60 transition-opacity` pattern; bump size from `h-3` to `h-4` so it reads at the same visual weight as the 3D Head Mapper signature (slightly larger than today).
+3. Right side: a `<p>` with `text-sm text-foreground/65`:
+   - plain text "An experiment by "
+   - link on "Martina Pérez" → `https://martinaperez.com/me`, keeping the existing PostHog `attribution_clicked` capture, styled `font-semibold text-foreground underline underline-offset-2 decoration-current/30` with a `hover:` state consistent with the project's color-transition rules.
+4. Keep the existing hairline divider and container/padding untouched.
+
+## Notes
+- Purely presentational; no logic, routing, or other pages affected.
+- PostHog attribution event is preserved on the new name link.
