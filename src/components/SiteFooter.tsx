@@ -7,7 +7,7 @@ export function SiteFooter() {
     <footer>
       <div className="mx-auto max-w-[1200px] px-6 md:px-12 lg:px-24">
         <div style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
-        <div className="flex items-center justify-between py-16">
+        <div className="flex flex-col items-center gap-4 py-16 text-center sm:flex-row sm:justify-between sm:text-left">
           <PortfolioLogo muted />
           <p className="text-sm text-foreground/65">
             An experiment by{" "}

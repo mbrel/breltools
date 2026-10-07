@@ -323,9 +323,9 @@ const ColorGenerator = () => {
       <main className="flex-1">
         <div className="mx-auto max-w-[1200px] px-6 md:px-12 lg:px-32 py-8 sm:py-12">
           {/* Top menu */}
-          <div className="flex items-center justify-between pt-0 mb-12">
+          <div className="flex flex-col items-center gap-5 pt-0 mb-12 sm:flex-row sm:justify-between sm:gap-4">
             <PortfolioLogo />
-            <nav className="flex gap-4">
+            <nav className="flex flex-wrap justify-center gap-x-5 gap-y-2 sm:gap-4">
               <NavLink
                 to="/"
                 className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
