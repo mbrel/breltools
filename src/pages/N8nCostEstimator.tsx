@@ -425,7 +425,22 @@ const N8nCostEstimator = () => {
             <div className="md:w-1/2 md:pl-0 lg:pl-16 mt-12 md:mt-0">
 
               {status === "idle" && (
-                <p className="text-lg text-foreground/65">Your cost breakdown will appear here.</p>
+                <div className="space-y-6 px-6 py-6 rounded-[2px]" style={{ backgroundColor: "hsl(40 20% 97%)" }}>
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs font-medium uppercase tracking-widest text-foreground/50">Sample preview</p>
+                    <button
+                      type="button"
+                      onClick={fillExample}
+                      className="text-xs font-medium uppercase tracking-widest text-foreground/65 hover:text-foreground transition-colors"
+                    >
+                      Use this example
+                    </button>
+                  </div>
+                  <CostBreakdown result={SAMPLE_RESULT} />
+                  <p className="text-xs text-foreground/35 pt-2">
+                    Fill in your workflow on the left to calculate yours.
+                  </p>
+                </div>
               )}
 
               {status === "loading" && (
