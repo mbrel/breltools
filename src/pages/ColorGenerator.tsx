@@ -371,7 +371,7 @@ const ColorGenerator = () => {
           {/* Hero */}
           <header className="mb-10 sm:mb-16">
             <h1 className="font-display text-5xl sm:text-[56px] font-semibold leading-[1.1] tracking-tight text-foreground">
-              Color
+              Colour
               <br />
               Generator
             </h1>
