@@ -140,7 +140,7 @@ export const PropertyPicker = React.forwardRef<HTMLButtonElement, PropertyPicker
         }}
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex h-auto w-64 items-center justify-between bg-transparent rounded-[2px] px-4 py-3 text-base text-foreground outline-none transition-colors"
+        className="flex h-auto w-64 items-center justify-between bg-transparent rounded-[2px] px-4 py-3 text-base text-foreground outline-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground/30"
         style={{ border: "1px solid hsl(var(--foreground) / 0.25)" }}
       >
         <span className="text-base">{value}</span>
