@@ -5,6 +5,7 @@ import { ResultPanel } from "@/components/ResultPanel";
 import { PropertyPicker } from "@/components/PropertyPicker";
 import { NavLink } from "@/components/NavLink";
 import { SiteFooter } from "@/components/SiteFooter";
+import { ToolAbout } from "@/components/ToolAbout";
 import { PortfolioLogo } from "@/components/PortfolioLogo";
 
 const Index = () => {
@@ -141,6 +142,10 @@ const Index = () => {
               <ResultPanel result={result} />
             </div>
           </div>
+          <ToolAbout title="How the converter works">
+            <p>Type a pixel value and pick the CSS property: padding, margin, gap, width, height, font size, line height, letter spacing or border radius. The converter returns the closest class from Tailwind's default scale, where one spacing unit is 0.25rem, or 4px with a 16px root.</p>
+            <p>When the value isn't on the scale, you also get the exact arbitrary class, like p-[18px], so you can choose between staying on the system and matching the design to the pixel.</p>
+          </ToolAbout>
         </div>
       </main>
 

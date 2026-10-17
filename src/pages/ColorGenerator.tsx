@@ -7,6 +7,7 @@ import { WebsitePreview } from "@/components/WebsitePreview";
 import { NavLink } from "@/components/NavLink";
 import { PortfolioLogo } from "@/components/PortfolioLogo";
 import { SiteFooter } from "@/components/SiteFooter";
+import { ToolAbout } from "@/components/ToolAbout";
 import {
   type Mood,
   type ColorDirection,
@@ -571,6 +572,11 @@ const ColorGenerator = () => {
               ))}
             </div>
           </div>
+          <ToolAbout title="How the colour generator works">
+            <p>Choose a mood (Soft, Bold, Bright, Grounded or No mood) and a hue, or start from your own brand colour. The generator builds a full UI palette in OKLCH, a colour space where equal steps in lightness look equal to the eye, so a blue and a yellow at the same step feel equally light.</p>
+            <p>Text on every colour is chosen to reach at least 4.5:1 contrast, the WCAG AA level for normal text, so buttons, links and banners stay readable. The preview shows the palette on real interface components: primary, secondary and tertiary buttons, a link and an information banner.</p>
+            <p>When you're happy with it, export the tokens as CSS variables, a Tailwind config or JSON.</p>
+          </ToolAbout>
         </div>
       </main>
 
