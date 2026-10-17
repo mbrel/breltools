@@ -415,9 +415,9 @@ const ColorGenerator = () => {
               style={{ border: "1px solid hsl(var(--foreground) / 0.1)" }}
             >
               {/* Intent */}
-              <div className="flex items-center gap-3 overflow-x-auto">
+              <div className="flex items-center gap-3 lg:shrink-0">
                 <span className="shrink-0 text-[11px] font-medium uppercase tracking-widest text-foreground/65">Intent</span>
-                <div className="flex gap-1">
+                <div className="flex flex-wrap gap-1">
                   {MOODS.map((m) => (
                     <button
                       key={m}
@@ -442,7 +442,7 @@ const ColorGenerator = () => {
               <div className="hidden lg:block self-stretch" style={{ borderLeft: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
 
               {/* Hue */}
-              <div className="flex items-center gap-3 overflow-x-auto py-1">
+              <div className="flex min-w-0 items-center gap-3 overflow-x-auto py-1">
                 <span className="shrink-0 text-[11px] font-medium uppercase tracking-widest text-foreground/65">Hue</span>
                 <div className="flex gap-2 px-1">
                   {COLOR_DIRECTIONS.map((d) => (
