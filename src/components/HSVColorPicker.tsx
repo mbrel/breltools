@@ -237,7 +237,7 @@ export function HSVColorPicker({ value, onChange }: HSVColorPickerProps) {
             height: 36,
             borderRadius: "50%",
             backgroundColor: rgbToHex(...rgb),
-            border: "1px solid hsl(var(--foreground) / 0.25)",
+            boxShadow: "inset 0 0 0 1px hsl(var(--foreground) / 0.08)",
           }}
         />
 
@@ -253,7 +253,7 @@ export function HSVColorPicker({ value, onChange }: HSVColorPickerProps) {
               onChange={(e) => handleRgbChange(i as 0 | 1 | 2, e.target.value)}
               className="w-12 bg-transparent text-center font-mono text-xs text-foreground outline-none"
               style={{
-                border: "1px solid hsl(var(--foreground) / 0.25)",
+                border: "1px solid hsl(var(--foreground) / 0.15)",
                 borderRadius: "2px",
                 padding: "3px 0",
               }}

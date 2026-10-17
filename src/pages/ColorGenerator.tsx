@@ -69,7 +69,7 @@ function PaletteSection({
                 style={{
                   height: "48px",
                   backgroundColor: c.hex,
-                  border: "1px solid hsl(var(--foreground) / 0.25)",
+                  boxShadow: "inset 0 0 0 1px hsl(var(--foreground) / 0.08)",
                   borderRadius: radiusPx,
                 }}
               />
@@ -107,7 +107,7 @@ function PreviewCard({
       style={{
         fontFamily: "'Inter', sans-serif",
         backgroundColor: palette.neutralScale.surface,
-        border: "1px solid hsl(var(--foreground) / 0.25)",
+        boxShadow: "var(--elevation-panel)",
         borderRadius: radiusPx,
       }}
     >
@@ -385,7 +385,7 @@ const ColorGenerator = () => {
                 {passesAA ? (
                   <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-[2px] bg-foreground text-background">AA</span>
                 ) : (
-                  <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-[2px] text-foreground/50" style={{ border: "1px solid hsl(var(--foreground) / 0.25)" }}>Not AA</span>
+                  <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-[2px] text-foreground/60 bg-[hsl(var(--foreground)/0.07)]">Not AA</span>
                 )}
                 {showAdjustmentNote && (
                   <span className="basis-full sm:basis-auto text-[11px] text-foreground/65 italic">{palette.adjustmentNote}</span>
@@ -404,11 +404,10 @@ const ColorGenerator = () => {
           {pickerOpen && (
             <div className="fixed inset-0 z-[70] flex items-center justify-center pointer-events-none">
               <div
-                className="pointer-events-auto w-full max-w-[420px] mx-4 p-5 shadow-sm"
+                className="pointer-events-auto w-full max-w-[420px] mx-4 p-5 elevation-dock"
                 style={{
                   backgroundColor: "hsl(var(--popover))",
                   borderRadius: "2px",
-                  border: "1px solid hsl(var(--foreground) / 0.25)",
                 }}
                 onClick={(e) => e.stopPropagation()}
               >
@@ -425,7 +424,7 @@ const ColorGenerator = () => {
             aria-hidden={pickerOpen || exportOpen || footerVisible}
           >
             <div
-              className="bg-popover/95 backdrop-blur-md shadow-md rounded-[2px] px-4 py-3 flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-center gap-3 lg:gap-x-6"
+              className="bg-popover/95 backdrop-blur-md elevation-dock rounded-[2px] px-4 py-3 flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-center gap-3 lg:gap-x-6"
               style={{ border: "1px solid hsl(var(--foreground) / 0.25)" }}
             >
               {/* Intent */}
