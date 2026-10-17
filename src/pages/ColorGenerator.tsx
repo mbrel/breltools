@@ -434,8 +434,9 @@ const ColorGenerator = () => {
             >
               {/* Intent */}
               <div className="flex items-center gap-3 lg:shrink-0">
-                <span className="shrink-0 text-[11px] font-medium uppercase tracking-widest text-foreground/65">Mood</span>
-                <div className="flex flex-wrap gap-1">
+                <span className="w-16 lg:w-auto shrink-0 text-[11px] font-medium uppercase tracking-widest text-foreground/65">Mood</span>
+                {/* pl-1 matches the swatch row's px-1, so the first mood and the first hue line up */}
+                <div className="flex flex-wrap gap-1 pl-1 lg:pl-0">
                   {MOODS.map((m) => (
                     <button
                       key={m}
@@ -461,7 +462,7 @@ const ColorGenerator = () => {
 
               {/* Hue */}
               <div className="flex min-w-0 items-center gap-3 overflow-x-auto py-1">
-                <span className="shrink-0 text-[11px] font-medium uppercase tracking-widest text-foreground/65">Colour</span>
+                <span className="w-16 lg:w-auto shrink-0 text-[11px] font-medium uppercase tracking-widest text-foreground/65">Colour</span>
                 <div className="flex gap-2 px-1">
                   {COLOR_DIRECTIONS.map((d) => (
                     <button
