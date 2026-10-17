@@ -12,6 +12,13 @@ const Index = () => {
   const [property, setProperty] = useState<CSSProperty>("padding");
   const [rawValue, setRawValue] = useState("");
   const pickerRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Same as the other tools: the first field is ready to type in the moment
+  // the page opens, so nobody has to find and click the box first.
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
 
   const pxValue = rawValue === "" || rawValue === "-" ? null : parseFloat(rawValue);
   const isValid = pxValue !== null && !isNaN(pxValue);
@@ -89,6 +96,7 @@ const Index = () => {
               <div className="space-y-2 w-fit">
                 <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">PX Value</label>
                 <input
+                  ref={inputRef}
                   type="text"
                   inputMode="decimal"
                   value={rawValue}
