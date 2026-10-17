@@ -379,7 +379,14 @@ const ColorGenerator = () => {
                   {MOODS.map((m) => (
                     <button
                       key={m}
-                      onClick={() => setMood(m)}
+                      onClick={() => {
+                        setMood(m);
+                        if (!isCustom) {
+                          setPalette(generatePalette(m, direction));
+                          setActiveMood(m);
+                          posthog?.capture("palette_generated", { mood: m, direction });
+                        }
+                      }}
                       className={`px-2.5 py-0.5 text-sm font-medium rounded-[2px] transition-colors ${
                         mood === m
                           ? "bg-foreground text-background"
@@ -401,7 +408,12 @@ const ColorGenerator = () => {
                   {COLOR_DIRECTIONS.map((d) => (
                     <button
                       key={d}
-                      onClick={() => setDirection(d)}
+                      onClick={() => {
+                        setDirection(d);
+                        setPalette(generatePalette(mood, d));
+                        setActiveMood(mood);
+                        posthog?.capture("palette_generated", { mood, direction: d });
+                      }}
                       className="flex flex-col items-center gap-1.5 group"
                       title={d}
                     >
@@ -515,12 +527,14 @@ const ColorGenerator = () => {
               )}
 
               {/* Generate */}
+              {isCustom && (
               <button
                 onClick={handleGenerate}
                 className="bg-foreground text-background px-6 py-2.5 text-sm font-medium rounded-[2px] hover:opacity-90 transition-opacity"
               >
                 Generate
               </button>
+              )}
             </div>
 
             {/* Vertical divider */}
