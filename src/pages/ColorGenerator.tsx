@@ -458,7 +458,8 @@ const ColorGenerator = () => {
                 </div>
               </div>
 
-              
+              {/* Divider between Mood and Colour, only when they sit side by side */}
+              <div aria-hidden="true" className="hidden lg:block h-5 w-px shrink-0 bg-foreground/15" />
 
               {/* Hue */}
               <div className="flex min-w-0 items-center gap-3 overflow-x-auto py-1">
