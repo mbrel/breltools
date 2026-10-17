@@ -425,7 +425,7 @@ const ColorGenerator = () => {
           >
             <div
               className="bg-popover/95 backdrop-blur-md elevation-dock rounded-[2px] px-4 py-3 flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-center gap-3 lg:gap-x-6"
-              style={{ border: "1px solid hsl(var(--foreground) / 0.25)" }}
+              style={{ border: "1px solid hsl(var(--foreground) / 0.15)" }}
             >
               {/* Intent */}
               <div className="flex items-center gap-3 lg:shrink-0">
@@ -501,7 +501,7 @@ const ColorGenerator = () => {
                       className="w-8 h-8 shrink-0 rounded-[2px]"
                       style={{
                         backgroundColor: customValid ? customHex : "#3366FF",
-                        border: "1px solid hsl(var(--foreground) / 0.25)",
+                        border: "1px solid hsl(var(--foreground) / 0.15)",
                       }}
                       title="Open color picker"
                       aria-label="Open color picker"
@@ -522,13 +522,13 @@ const ColorGenerator = () => {
                         e.target.style.borderColor =
                           !customValid && customHexInput.length > 1
                             ? "hsl(var(--destructive))"
-                            : "hsl(var(--foreground) / 0.25)";
+                            : "hsl(var(--foreground) / 0.15)";
                         e.target.style.outline = "none";
                       }}
                       className="block w-24 bg-transparent px-2 py-1.5 font-mono text-sm text-foreground placeholder:text-foreground/30 outline-none rounded-[2px] transition-colors"
                       style={{
                         border: `1px solid ${
-                          !customValid && customHexInput.length > 1 ? "hsl(var(--destructive))" : "hsl(var(--foreground) / 0.25)"
+                          !customValid && customHexInput.length > 1 ? "hsl(var(--destructive))" : "hsl(var(--foreground) / 0.15)"
                         }`,
                       }}
                     />
