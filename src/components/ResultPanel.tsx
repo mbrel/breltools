@@ -24,8 +24,22 @@ export function ResultPanel({ result }: ResultPanelProps) {
 
   if (!result) {
     return (
-      <div className="flex items-start pt-2">
-        <p className="text-lg text-foreground/65">Enter a value to see results.</p>
+      <div className="space-y-6 px-6 py-6 rounded-[2px]" style={{ backgroundColor: "hsl(40 20% 97%)" }}>
+        <p className="text-xs font-medium uppercase tracking-widest text-foreground/50">Sample preview · 48px padding</p>
+        <div className="opacity-80 space-y-6" aria-hidden="true">
+          <div>
+            <span className="font-display text-4xl text-foreground">p-12</span>
+            <p className="mt-1 text-sm text-foreground/65">= 48px</p>
+          </div>
+          <div>
+            <p className="text-sm font-medium uppercase tracking-widest text-foreground/65 mb-1">Exact</p>
+            <span className="font-mono text-sm text-foreground">p-[48px]</span>
+          </div>
+          <div className="pt-6" style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }}>
+            <code className="font-mono text-lg text-foreground">className="p-12"</code>
+          </div>
+        </div>
+        <p className="text-xs text-foreground/35 pt-2">Enter a value on the left to convert yours.</p>
       </div>
     );
   }
