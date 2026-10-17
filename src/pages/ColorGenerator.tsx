@@ -411,7 +411,7 @@ const ColorGenerator = () => {
           {/* Docked control bar */}
           <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-[1000px]">
             <div
-              className="bg-popover shadow-sm rounded-[2px] px-4 py-3 flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-5"
+              className="bg-popover shadow-sm rounded-[2px] px-4 py-3 flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-3 lg:gap-x-6"
               style={{ border: "1px solid hsl(var(--foreground) / 0.1)" }}
             >
               {/* Intent */}
@@ -439,7 +439,7 @@ const ColorGenerator = () => {
                 </div>
               </div>
 
-              <div className="hidden lg:block self-stretch" style={{ borderLeft: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
+              
 
               {/* Hue */}
               <div className="flex min-w-0 items-center gap-3 overflow-x-auto py-1">
@@ -481,7 +481,7 @@ const ColorGenerator = () => {
               {/* Custom controls */}
               {isCustom && (
                 <>
-                  <div className="hidden lg:block self-stretch" style={{ borderLeft: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
+                  
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setPickerOpen(true)}
