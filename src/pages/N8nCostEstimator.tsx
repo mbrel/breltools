@@ -110,6 +110,11 @@ const N8nCostEstimator = () => {
   const [loadingStep, setLoadingStep] = useState(0);
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [voiceLang, setVoiceLang] = useState<"es" | "en">(() => {
+    const saved = typeof window !== "undefined" ? localStorage.getItem("n8n_voice_lang") : null;
+    if (saved === "es" || saved === "en") return saved;
+    return typeof navigator !== "undefined" && navigator.language?.startsWith("es") ? "es" : "en";
+  });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const recognitionRef = useRef<any>(null);
   const voiceSupported = Boolean(getSpeechRecognition());
@@ -140,7 +145,7 @@ const N8nCostEstimator = () => {
     const rec = new SR();
     rec.continuous = true;
     rec.interimResults = true;
-    rec.lang = navigator.language || "en-US";
+    rec.lang = voiceLang === "es" ? "es-ES" : "en-US";
     const base = fileName ? "" : description.trim();
     setFileName(null);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -270,15 +275,32 @@ const N8nCostEstimator = () => {
                   <div className="absolute bottom-3 right-3 flex items-center gap-3">
                     {listening && (
                       <span className="flex items-center gap-1.5 text-xs text-foreground/65">
-                        <span className="h-1.5 w-1.5 rounded-full bg-destructive animate-pulse" />
-                        Listening…
+                        <span className="h-1.5 w-1.5 rounded-full bg-foreground animate-pulse" />
+                        {voiceLang === "es" ? "Escuchando…" : "Listening…"}
                       </span>
+                    )}
+                    {voiceSupported && !listening && (
+                      <div className="flex items-center gap-0.5">
+                        {(["es", "en"] as const).map((l) => (
+                          <button
+                            key={l}
+                            type="button"
+                            onClick={() => { setVoiceLang(l); localStorage.setItem("n8n_voice_lang", l); }}
+                            className={`px-1.5 text-[11px] font-medium uppercase rounded-[2px] transition-colors ${
+                              voiceLang === l ? "bg-foreground text-background" : "text-foreground/50 hover:text-foreground"
+                            }`}
+                            aria-label={l === "es" ? "Dictar en español" : "Dictate in English"}
+                          >
+                            {l}
+                          </button>
+                        ))}
+                      </div>
                     )}
                     {voiceSupported && (
                       <button
                         type="button"
                         onClick={toggleVoice}
-                        className={`transition-colors ${listening ? "text-destructive" : "text-foreground/40 hover:text-foreground/70"}`}
+                        className={`transition-colors ${listening ? "text-foreground" : "text-foreground/40 hover:text-foreground/70"}`}
                         title={listening ? "Stop dictation" : "Dictate your workflow"}
                         aria-label={listening ? "Stop dictation" : "Dictate your workflow"}
                       >
