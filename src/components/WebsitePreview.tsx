@@ -16,7 +16,7 @@ export function WebsitePreview({ palette: p, radiusPx }: { palette: Palette; rad
       }}
     >
       {/* Nav */}
-      <div className="flex items-center justify-between px-5 py-3" style={{ backgroundColor: n.surface, borderBottom: `1px solid ${p.bannerBorder}` }}>
+      <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3" style={{ backgroundColor: n.surface, borderBottom: `1px solid ${p.bannerBorder}` }}>
         <div className="flex items-center gap-2">
           <div className="w-5 h-5" style={{ backgroundColor: p.primary, borderRadius: radiusPx === "0px" ? 0 : 6 }} />
           <span className="text-[13px] font-semibold" style={{ color: n.textStrong }}>Brand</span>
@@ -30,11 +30,11 @@ export function WebsitePreview({ palette: p, radiusPx }: { palette: Palette; rad
       </div>
 
       {/* Hero */}
-      <div className="px-5 py-8 space-y-3">
+      <div className="px-4 sm:px-10 py-8 sm:py-14 space-y-3 sm:space-y-4 max-w-2xl">
         <span className="inline-block px-2 py-0.5 text-[11px] font-medium" style={{ backgroundColor: p.bannerBg, color: p.bannerTitle, border: `1px solid ${p.bannerBorder}`, borderRadius: radiusPx }}>
           New release
         </span>
-        <h3 className="text-[22px] font-bold leading-tight" style={{ color: n.textStrong }}>
+        <h3 className="text-xl sm:text-4xl font-bold leading-tight" style={{ color: n.textStrong }}>
           Build faster with a palette that fits.
         </h3>
         <p className="text-[13px]" style={{ color: n.textMuted }}>
@@ -51,7 +51,7 @@ export function WebsitePreview({ palette: p, radiusPx }: { palette: Palette; rad
       </div>
 
       {/* Feature cards */}
-      <div className="grid grid-cols-3 gap-2 px-5 pb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 px-4 sm:px-10 pb-6 sm:pb-10">
         {["Fast", "Accessible", "Flexible"].map((t, i) => (
           <div key={t} className="p-3 space-y-2" style={{ backgroundColor: n.surface, border: `1px solid ${p.bannerBorder}`, borderRadius: radiusPx }}>
             <div className="w-6 h-6" style={{ backgroundColor: tint(2 + i), borderRadius: radiusPx }} />
@@ -64,7 +64,7 @@ export function WebsitePreview({ palette: p, radiusPx }: { palette: Palette; rad
       </div>
 
       {/* Footer strip */}
-      <div className="px-5 py-3 text-[11px] flex justify-between" style={{ backgroundColor: accent(p.accentScale.length - 1), color: n.onDark }}>
+      <div className="px-4 sm:px-10 py-3 text-[11px] flex justify-between" style={{ backgroundColor: accent(p.accentScale.length - 1), color: n.onDark }}>
         <span>© Brand</span>
         <span className="underline">Contact</span>
       </div>
