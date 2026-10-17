@@ -547,26 +547,16 @@ const ColorGenerator = () => {
                     </span>
                   )}
                 </div>
-                <div className="flex gap-1.5 pb-1">
-                  {(["components", "website"] as const).map((v) => (
-                    <button
-                      key={v}
-                      onClick={() => setPreviewView(v)}
-                      className={`px-2.5 py-0.5 text-sm font-medium rounded-[2px] transition-colors ${
-                        previewView === v ? "bg-foreground text-background" : "bg-transparent text-foreground/65 hover:text-foreground"
-                      }`}
-                    >
-                      {v === "components" ? "Components" : "Website"}
-                    </button>
-                  ))}
-                </div>
-                {previewView === "components" ? (
-                  <PreviewCard palette={palette} radiusPx={radiusPx} />
-                ) : (
-                  <WebsitePreview palette={palette} radiusPx={radiusPx} />
-                )}
+                <PreviewCard palette={palette} radiusPx={radiusPx} />
               </div>
             </div>
+          </div>
+
+          {/* Interface preview section */}
+          <div className="mt-16 sm:mt-24">
+            <div className="mb-8" style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
+            <label className="block mb-6 text-sm font-medium uppercase tracking-widest text-foreground/65">Interface preview</label>
+            <WebsitePreview palette={palette} radiusPx={radiusPx} />
           </div>
 
           {/* Palette section */}
