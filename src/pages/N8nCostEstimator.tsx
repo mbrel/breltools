@@ -294,6 +294,13 @@ const N8nCostEstimator = () => {
     }
   };
 
+  const fillExample = () => {
+    setFileName(null);
+    setDescription("AI support workflow: monitors a Gmail inbox for support emails, classifies them with OpenAI GPT-4o, drafts a reply, and posts a daily summary to Slack.");
+    setExecutions("500");
+    posthog?.capture("n8n_sample_loaded");
+  };
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <main className="flex-1">
