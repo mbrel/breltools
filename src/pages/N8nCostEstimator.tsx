@@ -4,7 +4,7 @@ import { usePostHog } from "posthog-js/react";
 import { NavLink } from "@/components/NavLink";
 import { PortfolioLogo } from "@/components/PortfolioLogo";
 import { SiteFooter } from "@/components/SiteFooter";
-import { ToolAbout } from "@/components/ToolAbout";
+import { DesignNote } from "@/components/DesignNote";
 import { supabase } from "@/integrations/supabase/client";
 import { VOLUME_TIERS, computeTotals, type Estimate } from "@/lib/n8n-estimate";
 
@@ -385,11 +385,9 @@ const N8nCostEstimator = () => {
               )}
             </div>
           </div>
-          <ToolAbout title="How the n8n cost estimate works">
-            <p>Describe what your workflow does and which services it calls, dictate it, or paste or attach the JSON you export from n8n.</p>
-            <p>The estimator lists the third-party services the workflow uses, such as AI model calls, email or SMS, with what each one costs per run and any fixed monthly fee. Pick how many times it runs a month, from 500 to 40,000, and it adds the matching n8n Cloud plan to give you a monthly total, plus a few notes on where you could save.</p>
-            <p>It's an estimate, not a quote. Actual costs depend on your plan, your data volumes and each provider's current pricing.</p>
-          </ToolAbout>
+          <DesignNote>
+            <p>Most of what an n8n workflow costs isn't n8n, it's the services it calls. So the estimate lists each one with its cost per run and any fixed fee, then adds the n8n Cloud plan that matches your monthly runs. It's an estimate, not a quote, so check each provider's current pricing before you budget.</p>
+          </DesignNote>
         </div>
       </main>
 
