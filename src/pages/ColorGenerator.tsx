@@ -1,7 +1,9 @@
 import { useState, useCallback } from "react";
-import { Copy, Check } from "@phosphor-icons/react";
+import { Copy, Check, Export } from "@phosphor-icons/react";
 import { usePostHog } from "posthog-js/react";
 import { HSVColorPicker } from "@/components/HSVColorPicker";
+import { ExportPaletteModal } from "@/components/ExportPaletteModal";
+import { WebsitePreview } from "@/components/WebsitePreview";
 import { NavLink } from "@/components/NavLink";
 import { PortfolioLogo } from "@/components/PortfolioLogo";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -263,6 +265,8 @@ const ColorGenerator = () => {
   const [activeMood, setActiveMood] = useState<Mood>("Calm");
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [previewView, setPreviewView] = useState<"components" | "website">("components");
 
   const isCustom = direction === "Custom";
   const isNone = mood === "None";
@@ -543,7 +547,24 @@ const ColorGenerator = () => {
                     </span>
                   )}
                 </div>
-                <PreviewCard palette={palette} radiusPx={radiusPx} />
+                <div className="flex gap-1.5 pb-1">
+                  {(["components", "website"] as const).map((v) => (
+                    <button
+                      key={v}
+                      onClick={() => setPreviewView(v)}
+                      className={`px-2.5 py-0.5 text-sm font-medium rounded-[2px] transition-colors ${
+                        previewView === v ? "bg-foreground text-background" : "bg-transparent text-foreground/65 hover:text-foreground"
+                      }`}
+                    >
+                      {v === "components" ? "Components" : "Website"}
+                    </button>
+                  ))}
+                </div>
+                {previewView === "components" ? (
+                  <PreviewCard palette={palette} radiusPx={radiusPx} />
+                ) : (
+                  <WebsitePreview palette={palette} radiusPx={radiusPx} />
+                )}
               </div>
             </div>
           </div>
@@ -551,7 +572,16 @@ const ColorGenerator = () => {
           {/* Palette section */}
           <div className="mt-16 sm:mt-24">
             <div className="mb-8" style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
-            <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">Palette</label>
+            <div className="flex items-center justify-between">
+              <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">Palette</label>
+              <button
+                onClick={() => { setExportOpen(true); posthog?.capture("palette_export_opened"); }}
+                className="flex items-center gap-1.5 bg-foreground text-background px-3 py-1.5 text-sm font-medium rounded-[2px] hover:opacity-90 transition-opacity"
+              >
+                <Export size={16} /> Export palette
+              </button>
+            </div>
+            {exportOpen && <ExportPaletteModal palette={palette} onClose={() => setExportOpen(false)} />}
             <div className="mt-6 space-y-10">
               {groups.map((g) => (
                 <PaletteSection
