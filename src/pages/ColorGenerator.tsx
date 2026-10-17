@@ -361,7 +361,7 @@ const ColorGenerator = () => {
               Generator
             </h1>
             <p className="mt-4 text-base text-foreground/65">
-              Generate mood-based UI color systems built for perception and accessibility.
+              Pick a mood and a colour below to generate an accessible UI palette. Preview it live on real interface components and export your tokens.
             </p>
           </header>
 
@@ -416,7 +416,7 @@ const ColorGenerator = () => {
             >
               {/* Intent */}
               <div className="flex items-center gap-3 lg:shrink-0">
-                <span className="shrink-0 text-[11px] font-medium uppercase tracking-widest text-foreground/65">Intent</span>
+                <span className="shrink-0 text-[11px] font-medium uppercase tracking-widest text-foreground/65">Mood</span>
                 <div className="flex flex-wrap gap-1">
                   {MOODS.map((m) => (
                     <button
@@ -443,7 +443,7 @@ const ColorGenerator = () => {
 
               {/* Hue */}
               <div className="flex min-w-0 items-center gap-3 overflow-x-auto py-1">
-                <span className="shrink-0 text-[11px] font-medium uppercase tracking-widest text-foreground/65">Hue</span>
+                <span className="shrink-0 text-[11px] font-medium uppercase tracking-widest text-foreground/65">Colour</span>
                 <div className="flex gap-2 px-1">
                   {COLOR_DIRECTIONS.map((d) => (
                     <button
