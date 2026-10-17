@@ -332,7 +332,7 @@ const ColorGenerator = () => {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: palette.neutralScale.paper }}>
-      <main className="flex-1 pb-40 lg:pb-24">
+      <main className="flex-1 pb-40 lg:pb-40">
         <div className="mx-auto max-w-[1200px] px-6 md:px-12 lg:px-32 py-8 sm:py-12">
           {/* Top menu */}
           <div className="flex flex-col items-center gap-5 pt-0 mb-12 sm:flex-row sm:justify-between sm:gap-4">

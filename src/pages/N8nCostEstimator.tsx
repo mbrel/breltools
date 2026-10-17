@@ -264,7 +264,7 @@ const N8nCostEstimator = () => {
               Cost Estimator
             </h1>
             <p className="mt-4 text-base text-foreground/65">
-              Describe your workflow, dictate it, or attach the JSON export — get a monthly cost breakdown in seconds.
+              Describe your workflow, dictate it, or attach the JSON export, and get a monthly cost breakdown in seconds.
             </p>
           </header>
 
@@ -283,18 +283,15 @@ const N8nCostEstimator = () => {
                     ref={textareaRef}
                     value={fileName ? `[${fileName}]` : description}
                     onChange={(e) => { setDescription(e.target.value); setFileName(null); }}
-                    placeholder="Describe what your workflow does and which services it uses — Gmail, Slack, OpenAI, Notion, etc. Or paste the exported JSON, or attach it below."
+                    placeholder="Describe what your workflow does and which services it uses: Gmail, Slack, OpenAI, Notion, etc. Or paste the exported JSON, or attach it below."
                     rows={6}
                     className="block w-full bg-transparent px-4 py-3 pb-11 text-sm text-foreground placeholder:text-foreground/50 outline-none transition-colors resize-none"
                     style={{ border: "1px solid hsl(var(--foreground) / 0.25)", borderRadius: "2px" }}
                     onFocus={(e) => {
                       e.target.style.borderColor = "hsl(var(--foreground))";
-                      e.target.style.outline = "2px solid hsl(var(--foreground) / 0.2)";
-                      e.target.style.outlineOffset = "2px";
                     }}
                     onBlur={(e) => {
                       e.target.style.borderColor = "hsl(var(--foreground) / 0.25)";
-                      e.target.style.outline = "none";
                     }}
                   />
                   <div className="absolute bottom-3 right-3 flex items-center gap-3">
@@ -372,7 +369,7 @@ const N8nCostEstimator = () => {
                 <div className="space-y-2">
                   <p className="text-sm font-medium text-foreground">Something went wrong.</p>
                   <p className="text-sm text-foreground/65">
-                    The estimator couldn't process your request. Try again in a moment — or export your workflow from n8n (⋮ → Download) and attach the JSON file.
+                    The estimator couldn't process your request. Try again in a moment, or export your workflow from n8n (⋮ → Download) and attach the JSON file.
                   </p>
                 </div>
               )}
