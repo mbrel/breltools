@@ -184,6 +184,22 @@ const LOADING_MESSAGES = [
   "Putting it together…",
 ];
 
+const SAMPLE_RESULT = `Here's the estimated monthly cost breakdown for your AI support workflow:
+
+| Component | Cost |
+| --- | --- |
+| n8n Cloud Starter | $20.00 |
+| OpenAI (GPT-4o API) | $14.50 |
+| Slack API (Incoming Webhook) | $0.00 |
+| **Total** | **$34.50** |
+
+Based on: 500 runs/mo · ~1k tokens per execution
+
+### Key Notes
+- Using GPT-4o-mini for email classification could save ~$8/mo
+- n8n Starter includes 2,500 executions/mo — you have headroom
+`;
+
 const N8nCostEstimator = () => {
   const posthog = usePostHog();
   const [description, setDescription] = useState("");
@@ -276,6 +292,13 @@ const N8nCostEstimator = () => {
       setStatus("error");
       posthog?.capture("n8n_estimate_result", { outcome: "error" });
     }
+  };
+
+  const fillExample = () => {
+    setFileName(null);
+    setDescription("AI support workflow: monitors a Gmail inbox for support emails, classifies them with OpenAI GPT-4o, drafts a reply, and posts a daily summary to Slack.");
+    setExecutions("500");
+    posthog?.capture("n8n_sample_loaded");
   };
 
   return (
@@ -402,7 +425,22 @@ const N8nCostEstimator = () => {
             <div className="md:w-1/2 md:pl-0 lg:pl-16 mt-12 md:mt-0">
 
               {status === "idle" && (
-                <p className="text-lg text-foreground/65">Your cost breakdown will appear here.</p>
+                <div className="space-y-6 px-6 py-6 rounded-[2px]" style={{ backgroundColor: "hsl(40 20% 97%)" }}>
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs font-medium uppercase tracking-widest text-foreground/50">Sample preview</p>
+                    <button
+                      type="button"
+                      onClick={fillExample}
+                      className="text-xs font-medium uppercase tracking-widest text-foreground/65 hover:text-foreground transition-colors"
+                    >
+                      Use this example
+                    </button>
+                  </div>
+                  <CostBreakdown result={SAMPLE_RESULT} />
+                  <p className="text-xs text-foreground/35 pt-2">
+                    Fill in your workflow on the left to calculate yours.
+                  </p>
+                </div>
               )}
 
               {status === "loading" && (
