@@ -69,7 +69,7 @@ function PaletteSection({
                 style={{
                   height: "48px",
                   backgroundColor: c.hex,
-                  border: "1px solid hsl(var(--foreground) / 0.1)",
+                  border: "1px solid hsl(var(--foreground) / 0.25)",
                   borderRadius: radiusPx,
                 }}
               />
@@ -107,7 +107,7 @@ function PreviewCard({
       style={{
         fontFamily: "'Inter', sans-serif",
         backgroundColor: palette.neutralScale.surface,
-        border: "1px solid hsl(var(--foreground) / 0.1)",
+        border: "1px solid hsl(var(--foreground) / 0.25)",
         borderRadius: radiusPx,
       }}
     >
@@ -385,7 +385,7 @@ const ColorGenerator = () => {
                 {passesAA ? (
                   <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-[2px] bg-foreground text-background">AA</span>
                 ) : (
-                  <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-[2px] text-foreground/50" style={{ border: "1px solid hsl(var(--foreground) / 0.1)" }}>Not AA</span>
+                  <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-[2px] text-foreground/50" style={{ border: "1px solid hsl(var(--foreground) / 0.25)" }}>Not AA</span>
                 )}
                 {showAdjustmentNote && (
                   <span className="basis-full sm:basis-auto text-[11px] text-foreground/65 italic">{palette.adjustmentNote}</span>
@@ -408,7 +408,7 @@ const ColorGenerator = () => {
                 style={{
                   backgroundColor: "hsl(var(--popover))",
                   borderRadius: "2px",
-                  border: "1px solid hsl(var(--foreground) / 0.1)",
+                  border: "1px solid hsl(var(--foreground) / 0.25)",
                 }}
                 onClick={(e) => e.stopPropagation()}
               >
@@ -426,7 +426,7 @@ const ColorGenerator = () => {
           >
             <div
               className="bg-popover/95 backdrop-blur-md shadow-md rounded-[2px] px-4 py-3 flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-center gap-3 lg:gap-x-6"
-              style={{ border: "1px solid hsl(var(--foreground) / 0.1)" }}
+              style={{ border: "1px solid hsl(var(--foreground) / 0.25)" }}
             >
               {/* Intent */}
               <div className="flex items-center gap-3 lg:shrink-0">
@@ -502,7 +502,7 @@ const ColorGenerator = () => {
                       className="w-8 h-8 shrink-0 rounded-[2px]"
                       style={{
                         backgroundColor: customValid ? customHex : "#3366FF",
-                        border: "1px solid hsl(var(--foreground) / 0.1)",
+                        border: "1px solid hsl(var(--foreground) / 0.25)",
                       }}
                       title="Open color picker"
                       aria-label="Open color picker"
@@ -514,10 +514,22 @@ const ColorGenerator = () => {
                       placeholder="#3366FF"
                       maxLength={7}
                       aria-invalid={!customValid && customHexInput.length > 1}
+                      onFocus={(e) => {
+                        e.target.style.borderColor = "hsl(var(--foreground))";
+                        e.target.style.outline = "2px solid hsl(var(--foreground) / 0.2)";
+                        e.target.style.outlineOffset = "2px";
+                      }}
+                      onBlur={(e) => {
+                        e.target.style.borderColor =
+                          !customValid && customHexInput.length > 1
+                            ? "hsl(var(--destructive))"
+                            : "hsl(var(--foreground) / 0.25)";
+                        e.target.style.outline = "none";
+                      }}
                       className="block w-24 bg-transparent px-2 py-1.5 font-mono text-sm text-foreground placeholder:text-foreground/30 outline-none rounded-[2px] transition-colors"
                       style={{
                         border: `1px solid ${
-                          !customValid && customHexInput.length > 1 ? "hsl(var(--destructive))" : "hsl(var(--foreground) / 0.1)"
+                          !customValid && customHexInput.length > 1 ? "hsl(var(--destructive))" : "hsl(var(--foreground) / 0.25)"
                         }`,
                       }}
                     />

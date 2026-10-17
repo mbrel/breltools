@@ -285,9 +285,16 @@ const N8nCostEstimator = () => {
                     placeholder="Describe what your workflow does and which services it uses — Gmail, Slack, OpenAI, Notion, etc. Or paste the exported JSON, or attach it below."
                     rows={6}
                     className="block w-full bg-transparent px-4 py-3 pb-11 text-sm text-foreground placeholder:text-foreground/50 outline-none transition-colors resize-none"
-                    style={{ border: "1px solid hsl(var(--foreground) / 0.1)", borderRadius: "2px" }}
-                    onFocus={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.4)")}
-                    onBlur={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.1)")}
+                    style={{ border: "1px solid hsl(var(--foreground) / 0.25)", borderRadius: "2px" }}
+                    onFocus={(e) => {
+                      e.target.style.borderColor = "hsl(var(--foreground))";
+                      e.target.style.outline = "2px solid hsl(var(--foreground) / 0.2)";
+                      e.target.style.outlineOffset = "2px";
+                    }}
+                    onBlur={(e) => {
+                      e.target.style.borderColor = "hsl(var(--foreground) / 0.25)";
+                      e.target.style.outline = "none";
+                    }}
                   />
                   <div className="absolute bottom-3 right-3 flex items-center gap-3">
                     {(listening || transcribing) && (

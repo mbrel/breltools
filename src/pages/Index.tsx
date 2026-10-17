@@ -104,15 +104,22 @@ const Index = () => {
                   placeholder="e.g. 48"
                   autoComplete="off"
                   className="block w-40 bg-transparent rounded-none px-4 py-3 text-4xl font-sans text-foreground placeholder:text-foreground/30 outline-none transition-colors"
-                  style={{ border: "1px solid hsl(var(--foreground) / 0.1)" }}
+                  style={{ border: "1px solid hsl(var(--foreground) / 0.25)" }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();
                       pickerRef.current?.click();
                     }
                   }}
-                  onFocus={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.4)")}
-                  onBlur={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.1)")}
+                  onFocus={(e) => {
+                    e.target.style.borderColor = "hsl(var(--foreground))";
+                    e.target.style.outline = "2px solid hsl(var(--foreground) / 0.2)";
+                    e.target.style.outlineOffset = "2px";
+                  }}
+                  onBlur={(e) => {
+                    e.target.style.borderColor = "hsl(var(--foreground) / 0.25)";
+                    e.target.style.outline = "none";
+                  }}
                 />
               </div>
 
