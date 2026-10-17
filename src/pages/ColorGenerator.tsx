@@ -266,7 +266,6 @@ const ColorGenerator = () => {
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
-  const [previewView, setPreviewView] = useState<"components" | "website">("components");
 
   const isCustom = direction === "Custom";
   const isNone = mood === "None";
