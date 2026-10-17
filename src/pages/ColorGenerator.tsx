@@ -514,6 +514,18 @@ const ColorGenerator = () => {
                       placeholder="#3366FF"
                       maxLength={7}
                       aria-invalid={!customValid && customHexInput.length > 1}
+                      onFocus={(e) => {
+                        e.target.style.borderColor = "hsl(var(--foreground))";
+                        e.target.style.outline = "2px solid hsl(var(--foreground) / 0.2)";
+                        e.target.style.outlineOffset = "2px";
+                      }}
+                      onBlur={(e) => {
+                        e.target.style.borderColor =
+                          !customValid && customHexInput.length > 1
+                            ? "hsl(var(--destructive))"
+                            : "hsl(var(--foreground) / 0.25)";
+                        e.target.style.outline = "none";
+                      }}
                       className="block w-24 bg-transparent px-2 py-1.5 font-mono text-sm text-foreground placeholder:text-foreground/30 outline-none rounded-[2px] transition-colors"
                       style={{
                         border: `1px solid ${
