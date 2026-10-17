@@ -141,7 +141,7 @@ export const PropertyPicker = React.forwardRef<HTMLButtonElement, PropertyPicker
         type="button"
         onClick={() => setOpen((o) => !o)}
         className="flex h-auto w-64 items-center justify-between bg-transparent rounded-[2px] px-4 py-3 text-base text-foreground outline-none transition-colors"
-        style={{ border: "1px solid hsl(var(--foreground) / 0.1)" }}
+        style={{ border: "1px solid hsl(var(--foreground) / 0.25)" }}
       >
         <span className="text-base">{value}</span>
         <div className="flex items-center gap-2 ml-auto">
@@ -163,7 +163,7 @@ export const PropertyPicker = React.forwardRef<HTMLButtonElement, PropertyPicker
             ref={panelRef}
             className="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-lg bg-popover rounded-[2px] shadow-sm animate-modal-fade-in"
             style={{
-              border: "1px solid hsl(var(--foreground) / 0.1)",
+              border: "1px solid hsl(var(--foreground) / 0.25)",
               height: "65vh",
               maxHeight: "85vh",
               display: "flex",
@@ -174,7 +174,7 @@ export const PropertyPicker = React.forwardRef<HTMLButtonElement, PropertyPicker
             {/* Search */}
             <div
               className="flex items-center px-3 shrink-0"
-              style={{ borderBottom: "1px solid hsl(var(--foreground) / 0.1)" }}
+              style={{ borderBottom: "1px solid hsl(var(--foreground) / 0.25)" }}
             >
               <MagnifyingGlass size={14} className="mr-2 shrink-0 text-foreground/65" />
               <input
@@ -193,7 +193,7 @@ export const PropertyPicker = React.forwardRef<HTMLButtonElement, PropertyPicker
             {/* Category chips */}
             <div
               className="flex flex-wrap gap-1.5 px-3 py-2 shrink-0"
-              style={{ borderBottom: "1px solid hsl(var(--foreground) / 0.1)" }}
+              style={{ borderBottom: "1px solid hsl(var(--foreground) / 0.25)" }}
             >
               {CATEGORIES.map((cat) => (
                 <button

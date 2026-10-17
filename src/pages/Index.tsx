@@ -104,7 +104,7 @@ const Index = () => {
                   placeholder="e.g. 48"
                   autoComplete="off"
                   className="block w-40 bg-transparent rounded-none px-4 py-3 text-4xl font-sans text-foreground placeholder:text-foreground/30 outline-none transition-colors"
-                  style={{ border: "1px solid hsl(var(--foreground) / 0.1)" }}
+                  style={{ border: "1px solid hsl(var(--foreground) / 0.25)" }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();
