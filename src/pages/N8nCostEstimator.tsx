@@ -205,7 +205,7 @@ const N8nCostEstimator = () => {
 
   const handleEstimate = async () => {
     if (!canSubmit) return;
-    recognitionRef.current?.stop();
+    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
     setStatus("loading");
     setEstimate(null);
     posthog?.capture("n8n_estimate_requested", { via_file: Boolean(fileName) });
