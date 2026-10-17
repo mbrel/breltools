@@ -48,31 +48,24 @@ function ResultBody({
   return (
     <div className="space-y-6">
       <div>
-        <div className="flex items-center">
-          <span className="font-display text-4xl text-foreground">{closest}</span>
-          <CopyButton value={closest} onCopied={() => onCopied?.("closest")} />
-        </div>
+        <span className="font-display text-4xl text-foreground">{closest}</span>
         <p className="mt-1 text-sm text-foreground/65">= {px}{unit}</p>
       </div>
 
       {secondary && (
         <div>
           <p className="text-sm font-medium uppercase tracking-widest text-foreground/65 mb-1">Multiplier token</p>
-          <div className="flex items-center">
-            <span className="font-mono text-sm text-foreground">{secondary.cls}</span>
-            <CopyButton value={secondary.cls} size={14} onCopied={() => onCopied?.("secondary")} />
-          </div>
+          <span className="font-mono text-sm text-foreground">{secondary.cls}</span>
           <p className="mt-0.5 text-sm text-foreground/65">= {secondary.value}{secondary.unit}</p>
         </div>
       )}
 
       <div>
-        <p className="text-sm font-medium uppercase tracking-widest text-foreground/65 mb-1">Exact</p>
-        <div className="flex items-center">
-          <span className="font-mono text-sm text-foreground">{arbitrary}</span>
-          <CopyButton value={arbitrary} size={14} onCopied={() => onCopied?.("exact")} />
-        </div>
+        <p className="text-sm font-medium uppercase tracking-widest text-foreground/65 mb-1">Arbitrary value</p>
+        <span className="font-mono text-sm text-foreground">{arbitrary}</span>
+        <p className="mt-0.5 text-sm text-foreground/65">use when no scale token matches your value</p>
       </div>
+
 
       <div className="pt-6" style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }}>
         <div className="flex items-center">
