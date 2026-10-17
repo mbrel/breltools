@@ -1,10 +1,30 @@
 import type { Palette } from "@/lib/color-generator";
 
+/** WCAG relative luminance of a #RRGGBB colour. */
+function luminance(hex: string): number {
+  const v = hex.replace("#", "");
+  const ch = [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+}
+const contrast = (a: string, b: string) => {
+  const [x, y] = [luminance(a), luminance(b)].sort((m, k) => k - m);
+  return (x + 0.05) / (y + 0.05);
+};
+
 /** Miniature landing page rendered live with the generated palette. */
 export function WebsitePreview({ palette: p, radiusPx }: { palette: Palette; radiusPx: string }) {
   const n = p.neutralScale;
-  const accent = (i: number) => p.accentScale[Math.min(i, p.accentScale.length - 1)]?.hex ?? p.primary;
   const tint = (i: number) => p.tintScale[Math.min(i, p.tintScale.length - 1)]?.hex ?? p.secondary;
+  // The mockup used to assume the accent scale runs light -> dark by position.
+  // With a custom colour in "No mood" it can run dark -> light, or stay light
+  // throughout (e.g. #FFE1E1), which put near-white text on a near-white
+  // footer. Pick tones by their actual luminance instead, without touching
+  // the generator itself.
+  const byDark = [...p.accentScale].map((s) => s.hex).sort((a, b) => luminance(a) - luminance(b));
+  const darkest = byDark[0] ?? p.primary;
+  // byDark[k] stands where step (9 - k) would in a light -> dark scale.
+  const accentByRank = (step: number) => byDark[Math.min(Math.max(byDark.length - 1 - step, 0), byDark.length - 1)] ?? p.primary;
+  const footerText = contrast(n.onDark, darkest) >= contrast(n.textStrong, darkest) ? n.onDark : n.textStrong;
   return (
     <div
       className="overflow-hidden"
@@ -56,14 +76,14 @@ export function WebsitePreview({ palette: p, radiusPx }: { palette: Palette; rad
             <div className="w-6 h-6" style={{ backgroundColor: tint(2 + i), borderRadius: radiusPx }} />
             <p className="text-[12px] font-semibold" style={{ color: n.textStrong }}>{t}</p>
             <div className="h-1.5 w-full" style={{ backgroundColor: tint(1), borderRadius: 999 }}>
-              <div className="h-full" style={{ width: `${50 + i * 20}%`, backgroundColor: accent(4 + i), borderRadius: 999 }} />
+              <div className="h-full" style={{ width: `${50 + i * 20}%`, backgroundColor: accentByRank(4 + i), borderRadius: 999 }} />
             </div>
           </div>
         ))}
       </div>
 
       {/* Footer strip */}
-      <div className="px-4 sm:px-10 py-3 text-[11px] flex justify-between" style={{ backgroundColor: accent(p.accentScale.length - 1), color: n.onDark }}>
+      <div className="px-4 sm:px-10 py-3 text-[11px] flex justify-between" style={{ backgroundColor: darkest, color: footerText }}>
         <span>© Brand</span>
         <span className="underline">Contact</span>
       </div>
