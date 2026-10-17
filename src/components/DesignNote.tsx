@@ -59,29 +59,18 @@ export const DesignNote = ({ children }: { children: React.ReactNode }) => {
           style={{ opacity: 0 }}
         />
       </svg>
-      <div className="flex items-center gap-3 mb-4">
-        <span
+      <div className="mb-3 flex items-center gap-2">
+        {/* Just the bulb, no ring or fill: it lights once with the trace. */}
+        <Lightbulb
           aria-hidden="true"
-          className="grid place-items-center shrink-0"
+          size={16}
+          strokeWidth={1.5}
+          className="shrink-0"
           style={{
-            width: 34,
-            height: 34,
-            borderRadius: 17,
-            background: "hsl(var(--background))",
-            border: `1px solid hsl(var(--foreground) / ${lit ? 0.35 : 0.14})`,
-            transition: "border-color 600ms ease 900ms",
+            color: `hsl(var(--foreground) / ${lit ? 0.9 : 0.55})`,
+            transition: "color 600ms ease 900ms",
           }}
-        >
-          <Lightbulb
-            size={17}
-            strokeWidth={1.4}
-            style={{
-              color: `hsl(var(--foreground) / ${lit ? 0.9 : 0.55})`,
-              fill: lit ? "hsl(var(--foreground) / 0.1)" : "transparent",
-              transition: "color 600ms ease 900ms, fill 600ms ease 900ms",
-            }}
-          />
-        </span>
+        />
         <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-foreground/60">Design note</span>
       </div>
       <div className="space-y-3 text-sm sm:text-base leading-relaxed text-foreground/75">{children}</div>
