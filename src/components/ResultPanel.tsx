@@ -7,88 +7,112 @@ interface ResultPanelProps {
   result: ConversionResult | null;
 }
 
-export function ResultPanel({ result }: ResultPanelProps) {
-  const posthog = usePostHog();
+function CopyButton({ value, size = 18, onCopied }: { value: string; size?: number; onCopied?: () => void }) {
   const [copied, setCopied] = useState(false);
-
-  const codeString = result ? `className="${result.closestClass}"` : "";
-
-  const handleCopy = useCallback(() => {
-    if (!codeString) return;
-    navigator.clipboard.writeText(codeString).then(() => {
+  const handle = () => {
+    navigator.clipboard.writeText(value).then(() => {
       setCopied(true);
-      posthog?.capture("px_to_tailwind_class_copied", { class: result?.closestClass });
+      onCopied?.();
       setTimeout(() => setCopied(false), 600);
     });
-  }, [codeString, posthog, result]);
+  };
+  return (
+    <button
+      type="button"
+      onClick={handle}
+      className="text-foreground/75 hover:text-foreground transition-colors ml-3 flex-shrink-0"
+      title={copied ? "Copied" : "Copy"}
+      aria-label={copied ? `Copied ${value}` : `Copy ${value}`}
+    >
+      {copied ? <Check size={size} /> : <Copy size={size} />}
+    </button>
+  );
+}
+
+function ResultBody({
+  closest,
+  px,
+  unit,
+  arbitrary,
+  secondary,
+  onCopied,
+}: {
+  closest: string;
+  px: string | number;
+  unit: string;
+  arbitrary: string;
+  secondary?: { cls: string; value: string | number; unit: string } | null;
+  onCopied?: (what: string) => void;
+}) {
+  const code = `className="${closest}"`;
+  return (
+    <div className="space-y-6">
+      <div>
+        <div className="flex items-center">
+          <span className="font-display text-4xl text-foreground">{closest}</span>
+          <CopyButton value={closest} onCopied={() => onCopied?.("closest")} />
+        </div>
+        <p className="mt-1 text-sm text-foreground/65">= {px}{unit}</p>
+      </div>
+
+      {secondary && (
+        <div>
+          <p className="text-sm font-medium uppercase tracking-widest text-foreground/65 mb-1">Multiplier token</p>
+          <div className="flex items-center">
+            <span className="font-mono text-sm text-foreground">{secondary.cls}</span>
+            <CopyButton value={secondary.cls} size={14} onCopied={() => onCopied?.("secondary")} />
+          </div>
+          <p className="mt-0.5 text-sm text-foreground/65">= {secondary.value}{secondary.unit}</p>
+        </div>
+      )}
+
+      <div>
+        <p className="text-sm font-medium uppercase tracking-widest text-foreground/65 mb-1">Exact</p>
+        <div className="flex items-center">
+          <span className="font-mono text-sm text-foreground">{arbitrary}</span>
+          <CopyButton value={arbitrary} size={14} onCopied={() => onCopied?.("exact")} />
+        </div>
+      </div>
+
+      <div className="pt-6" style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }}>
+        <div className="flex items-center">
+          <code className="font-mono text-lg text-foreground">{code}</code>
+          <CopyButton value={code} onCopied={() => onCopied?.("snippet")} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ResultPanel({ result }: ResultPanelProps) {
+  const posthog = usePostHog();
+  const track = useCallback(
+    (what: string) => posthog?.capture("px_to_tailwind_class_copied", { class: result?.closestClass, what }),
+    [posthog, result],
+  );
 
   if (!result) {
     return (
       <div className="space-y-6 px-6 py-6 rounded-[2px]" style={{ backgroundColor: "hsl(40 20% 97%)" }}>
-        <p className="text-xs font-medium uppercase tracking-widest text-foreground/50">Sample preview · 48px padding</p>
-        <div className="opacity-80 space-y-6" aria-hidden="true">
-          <div>
-            <span className="font-display text-4xl text-foreground">p-12</span>
-            <p className="mt-1 text-sm text-foreground/65">= 48px</p>
-          </div>
-          <div>
-            <p className="text-sm font-medium uppercase tracking-widest text-foreground/65 mb-1">Exact</p>
-            <span className="font-mono text-sm text-foreground">p-[48px]</span>
-          </div>
-          <div className="pt-6" style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }}>
-            <code className="font-mono text-lg text-foreground">className="p-12"</code>
-          </div>
-        </div>
+        <p className="text-xs font-medium uppercase tracking-widest text-foreground/50">Sample preview · Padding</p>
+        <ResultBody closest="p-12" px={48} unit="px" arbitrary="p-[48px]" />
         <p className="text-xs text-foreground/35 pt-2">Enter a value on the left to convert yours.</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {/* Main result */}
-      <div>
-        <span className="font-display text-4xl text-foreground">{result.closestClass}</span>
-        <p className="mt-1 text-sm text-foreground/65">
-          = {result.matchedPx}
-          {result.matchedUnit || "px"}
-        </p>
-      </div>
-
-      {/* Secondary (multiplier for line-height) */}
-      {result.secondaryClass && (
-        <div>
-          <p className="text-sm font-medium uppercase tracking-widest text-foreground/65 mb-1">Multiplier token</p>
-          <span className="font-mono text-sm text-foreground">{result.secondaryClass}</span>
-          <p className="mt-0.5 text-sm text-foreground/65">
-            = {result.secondaryValue}
-            {result.secondaryUnit}
-          </p>
-        </div>
-      )}
-
-      {/* Exact / arbitrary */}
-      <div>
-        <p className="text-sm font-medium uppercase tracking-widest text-foreground/65 mb-1">Exact</p>
-        <span className="font-mono text-sm text-foreground">{result.arbitraryClass}</span>
-      </div>
-
-      {/* Code block */}
-      <div>
-        <div className="pt-6" style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }}>
-          <div className="flex items-center justify-start">
-            <code className="font-mono text-lg text-foreground">{codeString}</code>
-            <button
-              onClick={handleCopy}
-              className="text-foreground/75 hover:text-foreground transition-colors ml-4 flex-shrink-0"
-              title={copied ? "Copied" : "Copy"}
-              aria-label={copied ? "Copied" : "Copy"}
-            >
-              {copied ? <Check size={18} /> : <Copy size={18} />}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <ResultBody
+      closest={result.closestClass}
+      px={result.matchedPx}
+      unit={result.matchedUnit || "px"}
+      arbitrary={result.arbitraryClass}
+      secondary={
+        result.secondaryClass
+          ? { cls: result.secondaryClass, value: result.secondaryValue ?? "", unit: result.secondaryUnit ?? "" }
+          : null
+      }
+      onCopied={track}
+    />
   );
 }
