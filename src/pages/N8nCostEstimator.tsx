@@ -286,28 +286,11 @@ const N8nCostEstimator = () => {
                     onBlur={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.1)")}
                   />
                   <div className="absolute bottom-3 right-3 flex items-center gap-3">
-                    {listening && (
+                    {(listening || transcribing) && (
                       <span className="flex items-center gap-1.5 text-xs text-foreground/65">
                         <span className="h-1.5 w-1.5 rounded-full bg-foreground animate-pulse" />
-                        {voiceLang === "es" ? "Escuchando…" : "Listening…"}
+                        {listening ? "Listening…" : "Transcribing…"}
                       </span>
-                    )}
-                    {voiceSupported && !listening && (
-                      <div className="flex items-center gap-0.5">
-                        {(["es", "en"] as const).map((l) => (
-                          <button
-                            key={l}
-                            type="button"
-                            onClick={() => { setVoiceLang(l); localStorage.setItem("n8n_voice_lang", l); }}
-                            className={`px-1.5 text-[11px] font-medium uppercase rounded-[2px] transition-colors ${
-                              voiceLang === l ? "bg-foreground text-background" : "text-foreground/50 hover:text-foreground"
-                            }`}
-                            aria-label={l === "es" ? "Dictar en español" : "Dictate in English"}
-                          >
-                            {l}
-                          </button>
-                        ))}
-                      </div>
                     )}
                     {voiceSupported && (
                       <button
