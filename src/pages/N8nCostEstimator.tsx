@@ -339,7 +339,6 @@ const N8nCostEstimator = () => {
                 <div className="space-y-6 px-6 py-6 rounded-[2px]" style={{ backgroundColor: "hsl(40 20% 97%)" }}>
                   <p className="text-xs font-medium uppercase tracking-widest text-foreground/50">Sample preview · AI support workflow</p>
                   <CostBreakdown estimate={SAMPLE} />
-                  <p className="text-xs text-foreground/35 pt-2">Describe your workflow on the left to calculate yours.</p>
                 </div>
               )}
 
