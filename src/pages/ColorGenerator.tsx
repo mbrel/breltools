@@ -108,7 +108,6 @@ function PreviewCard({
       style={{
         fontFamily: "'Inter', sans-serif",
         backgroundColor: palette.neutralScale.surface,
-        border: "1px solid hsl(var(--foreground) / 0.12)",
         borderRadius: radiusPx,
       }}
     >
@@ -426,7 +425,6 @@ const ColorGenerator = () => {
           >
             <div
               className="bg-popover/95 backdrop-blur-md elevation-dock rounded-[2px] px-4 py-3 flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-center gap-3 lg:gap-x-6"
-              style={{ border: "1px solid hsl(var(--foreground) / 0.15)" }}
             >
               {/* Intent */}
               <div className="flex items-center gap-3 lg:shrink-0">
