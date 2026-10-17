@@ -331,7 +331,11 @@ const ColorGenerator = () => {
   const showAdjustmentNote = isCustom && isNone && palette.adjustmentNote;
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: palette.neutralScale.paper }}>
+    <div className="min-h-screen flex flex-col bg-background">
+      {/* Fixed neutral page (2026-10-17): only the interface preview, the
+          components and the swatches take the palette. A page that changed
+          tone too repeated the preview at a worse scale, made palettes harder
+          to compare and shifted the tool's own text with every colour. */}
       <main className="flex-1 pb-40 lg:pb-40">
         <div className="mx-auto max-w-[1200px] px-6 md:px-12 lg:px-32 py-8 sm:py-12">
           {/* Top menu */}
