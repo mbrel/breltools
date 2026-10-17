@@ -323,7 +323,7 @@ const ColorGenerator = () => {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: palette.neutralScale.paper }}>
-      <main className="flex-1">
+      <main className="flex-1 pb-40 lg:pb-24">
         <div className="mx-auto max-w-[1200px] px-6 md:px-12 lg:px-32 py-8 sm:py-12">
           {/* Top menu */}
           <div className="flex flex-col items-center gap-5 pt-0 mb-12 sm:flex-row sm:justify-between sm:gap-4">
@@ -368,14 +368,56 @@ const ColorGenerator = () => {
           {/* Divider */}
           <div className="mb-10 sm:mb-16" style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
 
-          {/* Two-column tool */}
-          <div className="flex flex-col md:flex-row md:gap-12 lg:gap-0">
-            {/* Left column: controls */}
-            <div className="md:w-1/2 space-y-12 md:pr-0 lg:pr-16">
-              {/* Mood */}
-              <div className="space-y-2">
-                <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">Intent</label>
-                <div className="flex flex-wrap gap-1.5">
+          {/* Canvas: interface preview + tokens */}
+          <div className="space-y-12">
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">Interface preview</label>
+                {passesAA ? (
+                  <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-[2px] bg-foreground text-background">AA</span>
+                ) : (
+                  <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-[2px] text-foreground/50" style={{ border: "1px solid hsl(var(--foreground) / 0.1)" }}>Not AA</span>
+                )}
+                {showAdjustmentNote && (
+                  <span className="basis-full sm:basis-auto text-[11px] text-foreground/65 italic">{palette.adjustmentNote}</span>
+                )}
+              </div>
+              <WebsitePreview palette={palette} radiusPx={radiusPx} />
+            </div>
+            <div className="space-y-4">
+              <label className="block text-sm font-medium uppercase tracking-widest text-foreground/65">Components</label>
+              <PreviewCard palette={palette} radiusPx={radiusPx} />
+            </div>
+          </div>
+
+          {/* HSV color picker overlay */}
+          {pickerOpen && <div className="fixed inset-0 z-[60]" onClick={() => setPickerOpen(false)} />}
+          {pickerOpen && (
+            <div className="fixed inset-0 z-[70] flex items-center justify-center pointer-events-none">
+              <div
+                className="pointer-events-auto w-full max-w-[420px] mx-4 p-5 shadow-sm"
+                style={{
+                  backgroundColor: "hsl(var(--popover))",
+                  borderRadius: "2px",
+                  border: "1px solid hsl(var(--foreground) / 0.1)",
+                }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <HSVColorPicker value={customValid ? customHex : "#3366FF"} onChange={handleColorPickerChange} />
+              </div>
+            </div>
+          )}
+
+          {/* Docked control bar */}
+          <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-[1000px]">
+            <div
+              className="bg-popover shadow-sm rounded-[2px] px-4 py-3 flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-3 lg:gap-x-6"
+              style={{ border: "1px solid hsl(var(--foreground) / 0.1)" }}
+            >
+              {/* Intent */}
+              <div className="flex items-center gap-3 lg:shrink-0">
+                <span className="shrink-0 text-[11px] font-medium uppercase tracking-widest text-foreground/65">Intent</span>
+                <div className="flex flex-wrap gap-1">
                   {MOODS.map((m) => (
                     <button
                       key={m}
@@ -387,10 +429,8 @@ const ColorGenerator = () => {
                           posthog?.capture("palette_generated", { mood: m, direction });
                         }
                       }}
-                      className={`px-2.5 py-0.5 text-sm font-medium rounded-[2px] transition-colors ${
-                        mood === m
-                          ? "bg-foreground text-background"
-                          : "bg-transparent text-foreground/65 hover:text-foreground"
+                      className={`shrink-0 whitespace-nowrap px-2 py-0.5 text-sm font-medium rounded-[2px] transition-colors ${
+                        mood === m ? "bg-foreground text-background" : "bg-transparent text-foreground/65 hover:text-foreground"
                       }`}
                     >
                       {MOOD_LABELS[m]}
@@ -399,12 +439,12 @@ const ColorGenerator = () => {
                 </div>
               </div>
 
-              {/* Direction */}
-              <div className="space-y-2">
-                <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">
-                  Hue Direction
-                </label>
-                <div className="flex flex-wrap gap-5">
+              
+
+              {/* Hue */}
+              <div className="flex min-w-0 items-center gap-3 overflow-x-auto py-1">
+                <span className="shrink-0 text-[11px] font-medium uppercase tracking-widest text-foreground/65">Hue</span>
+                <div className="flex gap-2 px-1">
                   {COLOR_DIRECTIONS.map((d) => (
                     <button
                       key={d}
@@ -414,162 +454,69 @@ const ColorGenerator = () => {
                         setActiveMood(mood);
                         posthog?.capture("palette_generated", { mood, direction: d });
                       }}
-                      className="flex flex-col items-center gap-1.5 group"
                       title={d}
-                    >
-                      <div
-                        className={`w-[44px] h-[44px] rounded-lg transition-all ${
-                          direction === d
-                            ? "ring-2 ring-foreground ring-offset-2"
-                            : "hover:scale-105"
-                        }`}
-                        style={{
-                          backgroundColor: DIRECTION_SWATCHES[d],
-                        }}
-                      />
-                    </button>
+                      aria-label={d}
+                      className={`shrink-0 w-6 h-6 rounded-[2px] transition-opacity ${
+                        direction === d ? "ring-2 ring-foreground ring-offset-2 ring-offset-popover" : "hover:opacity-80"
+                      }`}
+                      style={{ backgroundColor: DIRECTION_SWATCHES[d] }}
+                    />
                   ))}
-                  {/* Custom swatch */}
                   <button
                     onClick={() => setDirection("Custom")}
-                    className="flex flex-col items-center gap-1.5 group"
                     title="Custom"
-                  >
-                    <div
-                      className={`w-[44px] h-[44px] rounded-lg transition-all ${
-                        direction === "Custom"
-                          ? "ring-2 ring-foreground ring-offset-2"
-                          : "hover:scale-105"
-                      }`}
-                      style={{
-                        background: isCustom && customValid
-                          ? customHex
-                          : "conic-gradient(from 0deg, #FF4D4F, #FFB84D, #4DFF88, #4DE4FF, #4D79FF, #C24DFF, #FF4D4F)"
-                      }}
-                    />
-                  </button>
+                    aria-label="Custom"
+                    className={`shrink-0 w-6 h-6 rounded-[2px] transition-opacity ${
+                      direction === "Custom" ? "ring-2 ring-foreground ring-offset-2 ring-offset-popover" : "hover:opacity-80"
+                    }`}
+                    style={{
+                      background: isCustom && customValid
+                        ? customHex
+                        : "conic-gradient(from 0deg, #FF4D4F, #FFB84D, #4DFF88, #4DE4FF, #4D79FF, #C24DFF, #FF4D4F)",
+                    }}
+                  />
                 </div>
               </div>
 
-              {/* Custom color picker (only when Custom is selected) */}
+              {/* Custom controls */}
               {isCustom && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">
-                    Custom Color
-                  </label>
-                  <div className="flex items-center gap-3">
+                <>
+                  
+                  <div className="flex items-center gap-2">
                     <button
                       onClick={() => setPickerOpen(true)}
-                      className="w-[44px] h-[44px] cursor-pointer shrink-0"
+                      className="w-8 h-8 shrink-0 rounded-[2px]"
                       style={{
                         backgroundColor: customValid ? customHex : "#3366FF",
                         border: "1px solid hsl(var(--foreground) / 0.1)",
-                        borderRadius: "2px",
                       }}
                       title="Open color picker"
+                      aria-label="Open color picker"
                     />
-                    <div className="relative">
-                      <input
-                        type="text"
-                        value={customHexInput}
-                        onChange={(e) => handleHexInputChange(e.target.value)}
-                        placeholder="#3366FF"
-                        maxLength={7}
-                        className="block w-32 bg-transparent px-3 py-2 font-mono text-sm text-foreground placeholder:text-foreground/30 outline-none transition-colors"
-                        style={{
-                          border: `1px solid hsl(var(--foreground) / ${
-                            !customValid && customHexInput.length > 1 ? "0.4" : "0.1"
-                          })`,
-                          borderRadius: "2px",
-                        }}
-                        onFocus={(e) => {
-                          e.currentTarget.style.borderColor = "hsl(var(--foreground) / 0.4)";
-                        }}
-                        onBlur={(e) => {
-                          e.currentTarget.style.borderColor = `hsl(var(--foreground) / ${
-                            !customValid && customHexInput.length > 1 ? "0.4" : "0.1"
-                          })`;
-                        }}
-                      />
-                      {!customValid && customHexInput.length > 1 && (
-                        <p className="text-[11px] text-destructive mt-1">Invalid HEX format</p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* HSV color picker overlay */}
-              {pickerOpen && (
-                <div
-                  className="fixed inset-0 z-40"
-                  onClick={() => setPickerOpen(false)}
-                />
-              )}
-              {pickerOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
-                  <div
-                    className="pointer-events-auto w-full max-w-[420px] mx-4 p-5"
-                    style={{
-                      backgroundColor: "hsl(var(--popover))",
-                      borderRadius: "12px",
-                      boxShadow: "0 25px 50px -12px rgba(0,0,0,0.25)",
-                      border: "1px solid hsl(var(--foreground) / 0.1)",
-                    }}
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <HSVColorPicker
-                      value={customValid ? customHex : "#3366FF"}
-                      onChange={handleColorPickerChange}
+                    <input
+                      type="text"
+                      value={customHexInput}
+                      onChange={(e) => handleHexInputChange(e.target.value)}
+                      placeholder="#3366FF"
+                      maxLength={7}
+                      aria-invalid={!customValid && customHexInput.length > 1}
+                      className="block w-24 bg-transparent px-2 py-1.5 font-mono text-sm text-foreground placeholder:text-foreground/30 outline-none rounded-[2px] transition-colors"
+                      style={{
+                        border: `1px solid ${
+                          !customValid && customHexInput.length > 1 ? "hsl(var(--destructive))" : "hsl(var(--foreground) / 0.1)"
+                        }`,
+                      }}
                     />
+                    <button
+                      onClick={handleGenerate}
+                      className="bg-foreground text-background px-4 py-1.5 text-sm font-medium rounded-[2px] hover:opacity-90 transition-opacity"
+                    >
+                      Generate
+                    </button>
                   </div>
-                </div>
-              )}
-
-              {/* Generate */}
-              {isCustom && (
-              <button
-                onClick={handleGenerate}
-                className="bg-foreground text-background px-6 py-2.5 text-sm font-medium rounded-[2px] hover:opacity-90 transition-opacity"
-              >
-                Generate
-              </button>
+                </>
               )}
             </div>
-
-            {/* Vertical divider */}
-            <div className="hidden md:block" style={{ borderLeft: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
-
-            {/* Right column: preview */}
-            <div className="md:w-1/2 md:pl-0 lg:pl-16 mt-12 md:mt-0">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <label className="text-sm font-medium uppercase tracking-widest text-foreground/65">Preview</label>
-                  {passesAA ? (
-                    <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-[2px] bg-foreground text-background">
-                      AA
-                    </span>
-                  ) : (
-                    <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-[2px] text-foreground/50" style={{ border: "1px solid hsl(var(--foreground) / 0.1)" }}>
-                      Not AA
-                    </span>
-                  )}
-                  {showAdjustmentNote && (
-                    <span className="text-[11px] text-foreground/65 italic">
-                      {palette.adjustmentNote}
-                    </span>
-                  )}
-                </div>
-                <PreviewCard palette={palette} radiusPx={radiusPx} />
-              </div>
-            </div>
-          </div>
-
-          {/* Interface preview section */}
-          <div className="mt-16 sm:mt-24">
-            <div className="mb-8" style={{ borderTop: "0.5px solid hsl(var(--foreground) / 0.1)" }} />
-            <label className="block mb-6 text-sm font-medium uppercase tracking-widest text-foreground/65">Interface preview</label>
-            <WebsitePreview palette={palette} radiusPx={radiusPx} />
           </div>
 
           {/* Palette section */}
