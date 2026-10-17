@@ -409,9 +409,9 @@ const ColorGenerator = () => {
           )}
 
           {/* Docked control bar */}
-          <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-[1000px]">
+          <div className="fixed bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-max max-w-[calc(100vw-2rem)]">
             <div
-              className="bg-popover shadow-sm rounded-[2px] px-4 py-3 flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-3 lg:gap-x-6"
+              className="bg-popover/95 backdrop-blur-md shadow-md rounded-[2px] px-4 py-3 flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-center gap-3 lg:gap-x-6"
               style={{ border: "1px solid hsl(var(--foreground) / 0.1)" }}
             >
               {/* Intent */}
