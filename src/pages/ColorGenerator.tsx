@@ -3,7 +3,7 @@ import { Copy, Check, Export } from "@phosphor-icons/react";
 import { usePostHog } from "posthog-js/react";
 import { HSVColorPicker } from "@/components/HSVColorPicker";
 import { ExportPaletteModal } from "@/components/ExportPaletteModal";
-import { WebsitePreview } from "@/components/WebsitePreview";
+import { WebsitePreview, mockupContrastPairs } from "@/components/WebsitePreview";
 import { NavLink } from "@/components/NavLink";
 import { PortfolioLogo } from "@/components/PortfolioLogo";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -310,7 +310,9 @@ const ColorGenerator = () => {
     setCustomHexInput(upper);
   };
 
-  const passesAA = checkAllContrast(palette);
+  // AA only when the generator's token pairs AND everything the interface
+  // preview paints pass 4.5:1 (see mockupContrastPairs).
+  const passesAA = checkAllContrast(palette) && mockupContrastPairs(palette).every((r) => r.passes);
   const paletteColors = getPaletteColors(palette);
   const radius = MOOD_RADIUS[activeMood];
   const radiusPx = `${radius}px`;

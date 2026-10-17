@@ -11,6 +11,39 @@ const contrast = (a: string, b: string) => {
   return (x + 0.05) / (y + 0.05);
 };
 
+/** The footer's background (the actually darkest accent step) and its text colour. */
+function footerTones(p: Palette) {
+  const n = p.neutralScale;
+  const byDark = [...p.accentScale].map((s) => s.hex).sort((a, b) => luminance(a) - luminance(b));
+  const darkest = byDark[0] ?? p.primary;
+  const text = contrast(n.onDark, darkest) >= contrast(n.textStrong, darkest) ? n.onDark : n.textStrong;
+  return { byDark, darkest, text };
+}
+
+/**
+ * Every text-on-background pair this mockup paints that the generator's own
+ * validateAllPairs doesn't cover (buttons, links and banner are covered
+ * there). The AA badge only shows when these pass too, so it never vouches
+ * for a preview that has unreadable text.
+ */
+export function mockupContrastPairs(p: Palette): { label: string; ratio: number; passes: boolean }[] {
+  const n = p.neutralScale;
+  const f = footerTones(p);
+  const pairs: [string, string, string][] = [
+    ["Nav brand", n.textStrong, n.surface],
+    ["Nav links", n.textMuted, n.surface],
+    ["Nav link (Docs)", p.link, n.surface],
+    ["Hero title", n.textStrong, n.paper],
+    ["Hero text", n.textMuted, n.paper],
+    ["Card titles", n.textStrong, n.surface],
+    ["Footer", f.text, f.darkest],
+  ];
+  return pairs.map(([label, fg, bg]) => {
+    const ratio = contrast(fg, bg);
+    return { label, ratio, passes: ratio >= 4.5 };
+  });
+}
+
 /** Miniature landing page rendered live with the generated palette. */
 export function WebsitePreview({ palette: p, radiusPx }: { palette: Palette; radiusPx: string }) {
   const n = p.neutralScale;
@@ -20,11 +53,9 @@ export function WebsitePreview({ palette: p, radiusPx }: { palette: Palette; rad
   // throughout (e.g. #FFE1E1), which put near-white text on a near-white
   // footer. Pick tones by their actual luminance instead, without touching
   // the generator itself.
-  const byDark = [...p.accentScale].map((s) => s.hex).sort((a, b) => luminance(a) - luminance(b));
-  const darkest = byDark[0] ?? p.primary;
+  const { byDark, darkest, text: footerText } = footerTones(p);
   // byDark[k] stands where step (9 - k) would in a light -> dark scale.
   const accentByRank = (step: number) => byDark[Math.min(Math.max(byDark.length - 1 - step, 0), byDark.length - 1)] ?? p.primary;
-  const footerText = contrast(n.onDark, darkest) >= contrast(n.textStrong, darkest) ? n.onDark : n.textStrong;
   return (
     <div
       className="overflow-hidden"
