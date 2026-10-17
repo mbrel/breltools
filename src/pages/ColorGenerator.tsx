@@ -391,7 +391,7 @@ const ColorGenerator = () => {
           </div>
 
           {/* HSV color picker overlay */}
-          {pickerOpen && <div className="fixed inset-0 z-[60]" onClick={() => setPickerOpen(false)} />}
+          {pickerOpen && <div className="fixed inset-0 z-[60] bg-foreground/20 animate-modal-fade-in" onClick={() => setPickerOpen(false)} />}
           {pickerOpen && (
             <div className="fixed inset-0 z-[70] flex items-center justify-center pointer-events-none">
               <div
@@ -409,7 +409,12 @@ const ColorGenerator = () => {
           )}
 
           {/* Docked control bar */}
-          <div className="fixed bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-max max-w-[calc(100vw-2rem)]">
+          <div
+            className={`fixed bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-max max-w-[calc(100vw-2rem)] transition-opacity ${
+              pickerOpen || exportOpen ? "opacity-0 pointer-events-none" : "opacity-100"
+            }`}
+            aria-hidden={pickerOpen || exportOpen}
+          >
             <div
               className="bg-popover/95 backdrop-blur-md shadow-md rounded-[2px] px-4 py-3 flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-center gap-3 lg:gap-x-6"
               style={{ border: "1px solid hsl(var(--foreground) / 0.1)" }}
