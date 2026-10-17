@@ -107,7 +107,7 @@ function PreviewCard({
       style={{
         fontFamily: "'Inter', sans-serif",
         backgroundColor: palette.neutralScale.surface,
-        border: "1px solid hsl(var(--foreground) / 0.25)",
+        border: "1px solid hsl(var(--foreground) / 0.12)",
         borderRadius: radiusPx,
       }}
     >
