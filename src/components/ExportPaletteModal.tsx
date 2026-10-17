@@ -35,8 +35,8 @@ export function ExportPaletteModal({ palette, onClose }: { palette: Palette; onC
       <div
         role="dialog"
         aria-label="Export palette"
-        className="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-2xl bg-popover rounded-[2px] shadow-sm animate-modal-fade-in flex flex-col"
-        style={{ border: "1px solid hsl(var(--foreground) / 0.25)", maxHeight: "80vh" }}
+        className="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-2xl bg-popover rounded-[2px] elevation-dock animate-modal-fade-in flex flex-col"
+        style={{ maxHeight: "80vh" }}
       >
         <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: "0.5px solid hsl(var(--foreground) / 0.1)" }}>
           <span className="text-sm font-medium uppercase tracking-widest text-foreground/65">Export palette</span>
@@ -69,7 +69,6 @@ export function ExportPaletteModal({ palette, onClose }: { palette: Palette; onC
         </div>
         <pre
           className="m-5 p-4 overflow-auto font-mono text-[12px] leading-relaxed text-foreground bg-secondary rounded-[2px] flex-1"
-          style={{ border: "1px solid hsl(var(--foreground) / 0.25)" }}
         >
           {code}
         </pre>

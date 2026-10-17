@@ -46,6 +46,15 @@
 
     --code-bg: 0 0% 96.5%;
     --code-border: 0 0% 80%;
+
+    /* Elevation: soft layered shadows that replace hard panel borders.
+       panel = content surfaces resting on the page; dock = floating controls/modals. */
+    --elevation-panel: 0 1px 2px hsl(var(--foreground) / 0.04),
+      0 8px 20px -8px hsl(var(--foreground) / 0.12),
+      0 24px 56px -16px hsl(var(--foreground) / 0.12);
+    --elevation-dock: 0 0 1px hsl(var(--foreground) / 0.14),
+      0 8px 20px -4px hsl(var(--foreground) / 0.26),
+      0 0 48px -2px hsl(var(--foreground) / 0.28);
   }
 
   .dark {
@@ -71,6 +80,13 @@
     --ring: 0 0% 96.5%;
     --code-bg: 0 0% 8%;
     --code-border: 0 0% 25%;
+
+    --elevation-panel: 0 1px 2px hsl(0 0% 0% / 0.45),
+      0 8px 20px -8px hsl(0 0% 0% / 0.5),
+      0 24px 56px -16px hsl(0 0% 0% / 0.5);
+    --elevation-dock: 0 0 1px hsl(0 0% 0% / 0.6),
+      0 6px 16px -4px hsl(0 0% 0% / 0.6),
+      0 0 40px -4px hsl(0 0% 0% / 0.6);
   }
 }
 
@@ -111,6 +127,15 @@
 
 .animate-modal-fade-in {
   animation: modal-fade-in 0.2s ease-out;
+}
+
+/* Elevation utilities — panels read as raised without a visible border. */
+.elevation-panel {
+  box-shadow: var(--elevation-panel);
+}
+
+.elevation-dock {
+  box-shadow: var(--elevation-dock);
 }
 
 /* Signature logo "write-on" hover, shared with martinaperez.com, Brel Tools
