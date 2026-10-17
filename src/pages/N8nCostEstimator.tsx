@@ -88,6 +88,10 @@ const CostBreakdown = ({ estimate }: { estimate: Estimate }) => {
           ))}
         </div>
       )}
+
+      <p className="text-xs text-foreground/40 pt-2">
+        Rough estimates. Always verify current rates with each provider before budgeting.
+      </p>
     </div>
   );
 };
