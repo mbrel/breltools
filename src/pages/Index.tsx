@@ -111,8 +111,15 @@ const Index = () => {
                       pickerRef.current?.click();
                     }
                   }}
-                  onFocus={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.65)")}
-                  onBlur={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.25)")}
+                  onFocus={(e) => {
+                    e.target.style.borderColor = "hsl(var(--foreground))";
+                    e.target.style.outline = "2px solid hsl(var(--foreground) / 0.2)";
+                    e.target.style.outlineOffset = "2px";
+                  }}
+                  onBlur={(e) => {
+                    e.target.style.borderColor = "hsl(var(--foreground) / 0.25)";
+                    e.target.style.outline = "none";
+                  }}
                 />
               </div>
 
