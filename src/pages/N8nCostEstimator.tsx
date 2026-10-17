@@ -184,6 +184,22 @@ const LOADING_MESSAGES = [
   "Putting it together…",
 ];
 
+const SAMPLE_RESULT = `Here's the estimated monthly cost breakdown for your AI support workflow:
+
+| Component | Cost |
+| --- | --- |
+| n8n Cloud Starter | $20.00 |
+| OpenAI (GPT-4o API) | $14.50 |
+| Slack API (Incoming Webhook) | $0.00 |
+| **Total** | **$34.50** |
+
+Based on: 500 runs/mo · ~1k tokens per execution
+
+### Key Notes
+- Using GPT-4o-mini for email classification could save ~$8/mo
+- n8n Starter includes 2,500 executions/mo — you have headroom
+`;
+
 const N8nCostEstimator = () => {
   const posthog = usePostHog();
   const [description, setDescription] = useState("");
