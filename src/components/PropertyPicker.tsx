@@ -174,7 +174,7 @@ export const PropertyPicker = React.forwardRef<HTMLButtonElement, PropertyPicker
             {/* Search */}
             <div
               className="flex items-center px-3 shrink-0"
-              style={{ borderBottom: "1px solid hsl(var(--foreground) / 0.25)" }}
+              style={{ borderBottom: "1px solid hsl(var(--foreground) / 0.15)" }}
             >
               <MagnifyingGlass size={14} className="mr-2 shrink-0 text-foreground/65" />
               <input
@@ -193,7 +193,7 @@ export const PropertyPicker = React.forwardRef<HTMLButtonElement, PropertyPicker
             {/* Category chips */}
             <div
               className="flex flex-wrap gap-1.5 px-3 py-2 shrink-0"
-              style={{ borderBottom: "1px solid hsl(var(--foreground) / 0.25)" }}
+              style={{ borderBottom: "1px solid hsl(var(--foreground) / 0.15)" }}
             >
               {CATEGORIES.map((cat) => (
                 <button
@@ -280,13 +280,16 @@ function ItemRow({
       onClick={() => onSelect(prop)}
       className={cn(
         "flex w-full items-center justify-between rounded-[2px] px-2 py-1.5 text-base outline-none transition-colors",
-        isHighlighted && "bg-[hsl(var(--foreground)/0.05)]",
-        !isHighlighted && "hover:bg-[hsl(var(--foreground)/0.05)]",
-        isSelected && !isHighlighted && "font-medium",
+        isSelected
+          ? "bg-foreground text-background"
+          : isHighlighted
+            ? "bg-[hsl(var(--foreground)/0.07)]"
+            : "hover:bg-[hsl(var(--foreground)/0.05)]",
+        isSelected && isHighlighted && "ring-1 ring-inset ring-background/60",
       )}
     >
       <span>{prop}</span>
-      <span className={cn("text-sm", isHighlighted ? "text-foreground/70" : "text-foreground/65")}>
+      <span className={cn("text-sm", isSelected ? "text-background/70" : isHighlighted ? "text-foreground/70" : "text-foreground/65")}>
         {PROPERTY_DESCRIPTIONS[prop]}
       </span>
     </button>

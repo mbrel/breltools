@@ -286,8 +286,8 @@ const N8nCostEstimator = () => {
                     rows={6}
                     className="block w-full bg-transparent px-4 py-3 pb-11 text-sm text-foreground placeholder:text-foreground/50 outline-none transition-colors resize-none"
                     style={{ border: "1px solid hsl(var(--foreground) / 0.25)", borderRadius: "2px" }}
-                    onFocus={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.4)")}
-                    onBlur={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.1)")}
+                    onFocus={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.65)")}
+                    onBlur={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.25)")}
                   />
                   <div className="absolute bottom-3 right-3 flex items-center gap-3">
                     {(listening || transcribing) && (

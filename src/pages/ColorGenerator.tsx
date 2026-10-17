@@ -517,7 +517,7 @@ const ColorGenerator = () => {
                       className="block w-24 bg-transparent px-2 py-1.5 font-mono text-sm text-foreground placeholder:text-foreground/30 outline-none rounded-[2px] transition-colors"
                       style={{
                         border: `1px solid ${
-                          !customValid && customHexInput.length > 1 ? "hsl(var(--destructive))" : "hsl(var(--foreground) / 0.1)"
+                          !customValid && customHexInput.length > 1 ? "hsl(var(--destructive))" : "hsl(var(--foreground) / 0.25)"
                         }`,
                       }}
                     />

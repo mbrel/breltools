@@ -111,8 +111,8 @@ const Index = () => {
                       pickerRef.current?.click();
                     }
                   }}
-                  onFocus={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.4)")}
-                  onBlur={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.1)")}
+                  onFocus={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.65)")}
+                  onBlur={(e) => (e.target.style.borderColor = "hsl(var(--foreground) / 0.25)")}
                 />
               </div>
 
