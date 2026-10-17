@@ -349,7 +349,7 @@ const ColorGenerator = () => {
                 className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors"
                 activeClassName="text-foreground"
               >
-                Color Generator
+                Colour Generator
               </NavLink>
               <NavLink
                 to="/n8n-cost-estimator"

@@ -245,7 +245,7 @@ const N8nCostEstimator = () => {
             <PortfolioLogo />
             <nav className="flex flex-wrap justify-center gap-x-5 gap-y-2 sm:gap-4">
               <NavLink to="/" className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors" activeClassName="text-foreground">
-                Color Generator
+                Colour Generator
               </NavLink>
               <NavLink to="/n8n-cost-estimator" className="text-sm text-foreground/65 font-medium hover:text-foreground transition-colors" activeClassName="text-foreground">
                 n8n Cost Estimator
