@@ -92,12 +92,13 @@ const CostBreakdown = ({ estimate }: { estimate: Estimate }) => {
   );
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const getSpeechRecognition = (): any =>
-  typeof window !== "undefined"
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
-    : undefined;
+const pickMime = () => {
+  if (typeof MediaRecorder === "undefined") return "";
+  for (const t of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"]) {
+    if (MediaRecorder.isTypeSupported(t)) return t;
+  }
+  return "";
+};
 
 const N8nCostEstimator = () => {
   const posthog = usePostHog();
@@ -109,15 +110,11 @@ const N8nCostEstimator = () => {
   const [estimate, setEstimate] = useState<Estimate | null>(null);
   const [loadingStep, setLoadingStep] = useState(0);
   const [listening, setListening] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
-  const [voiceLang, setVoiceLang] = useState<"es" | "en">(() => {
-    const saved = typeof window !== "undefined" ? localStorage.getItem("n8n_voice_lang") : null;
-    if (saved === "es" || saved === "en") return saved;
-    return typeof navigator !== "undefined" && navigator.language?.startsWith("es") ? "es" : "en";
-  });
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const recognitionRef = useRef<any>(null);
-  const voiceSupported = Boolean(getSpeechRecognition());
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const voiceSupported =
+    typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
 
   useEffect(() => {
     textareaRef.current?.focus();
@@ -130,40 +127,56 @@ const N8nCostEstimator = () => {
     return () => clearInterval(id);
   }, [status]);
 
-  useEffect(() => () => recognitionRef.current?.stop(), []);
+  useEffect(() => () => { if (recorderRef.current?.state === "recording") recorderRef.current.stop(); }, []);
 
   const canSubmit = description.trim().length > 0;
 
-  const toggleVoice = () => {
-    if (listening) {
-      recognitionRef.current?.stop();
+  const transcribe = async (blob: Blob, base: string) => {
+    setTranscribing(true);
+    const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
+    const fd = new FormData();
+    fd.append("file", new File([blob], `dictation.${ext}`, { type: blob.type.split(";")[0] || "audio/webm" }));
+    const { data, error } = await supabase.functions.invoke("transcribe-audio", { body: fd });
+    setTranscribing(false);
+    if (error || typeof data?.text !== "string") {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const code = (error as any)?.context?.status;
+      setVoiceError(code === 429 ? "Too many requests right now. Try again in a minute." : "Couldn't transcribe that. Try again.");
       return;
     }
-    const SR = getSpeechRecognition();
-    if (!SR) return;
+    const spoken = data.text.trim();
+    if (!spoken) { setVoiceError("No speech detected. Try again."); return; }
+    setDescription(base ? `${base} ${spoken}` : spoken);
+    textareaRef.current?.focus();
+  };
+
+  const toggleVoice = async () => {
+    if (listening) {
+      recorderRef.current?.stop();
+      return;
+    }
+    if (transcribing) return;
     setVoiceError(null);
-    const rec = new SR();
-    rec.continuous = true;
-    rec.interimResults = true;
-    rec.lang = voiceLang === "es" ? "es-ES" : "en-US";
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      setVoiceError("Microphone access was blocked. Allow it in your browser to dictate.");
+      return;
+    }
     const base = fileName ? "" : description.trim();
     setFileName(null);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    rec.onresult = (e: any) => {
-      let spoken = "";
-      for (let i = 0; i < e.results.length; i++) spoken += e.results[i][0].transcript;
-      setDescription(base ? `${base} ${spoken.trim()}` : spoken.trim());
-    };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    rec.onerror = (e: any) => {
-      if (e.error === "not-allowed") setVoiceError("Microphone access was blocked. Allow it in your browser to dictate.");
-      else if (e.error !== "aborted" && e.error !== "no-speech") setVoiceError("Voice input stopped. Try again.");
-    };
-    rec.onend = () => {
+    const mime = pickMime();
+    const rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    const chunks: Blob[] = [];
+    rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop());
       setListening(false);
-      textareaRef.current?.focus();
+      const blob = new Blob(chunks, { type: rec.mimeType || mime || "audio/webm" });
+      if (blob.size) transcribe(blob, base);
     };
-    recognitionRef.current = rec;
+    recorderRef.current = rec;
     rec.start();
     setListening(true);
     posthog?.capture("n8n_voice_started");
