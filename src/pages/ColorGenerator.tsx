@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Copy, Check, Export } from "@phosphor-icons/react";
 import { usePostHog } from "posthog-js/react";
 import { HSVColorPicker } from "@/components/HSVColorPicker";
@@ -266,6 +266,15 @@ const ColorGenerator = () => {
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [footerVisible, setFooterVisible] = useState(false);
+
+  useEffect(() => {
+    const footer = document.querySelector("footer");
+    if (!footer) return;
+    const obs = new IntersectionObserver(([e]) => setFooterVisible(e.isIntersecting), { threshold: 0.2 });
+    obs.observe(footer);
+    return () => obs.disconnect();
+  }, []);
 
   const isCustom = direction === "Custom";
   const isNone = mood === "None";
@@ -410,10 +419,10 @@ const ColorGenerator = () => {
 
           {/* Docked control bar */}
           <div
-            className={`fixed bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-max max-w-[calc(100vw-2rem)] transition-opacity ${
-              pickerOpen || exportOpen ? "opacity-0 pointer-events-none" : "opacity-100"
+            className={`fixed bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-max max-w-[calc(100vw-2rem)] transition-opacity duration-300 ${
+              pickerOpen || exportOpen || footerVisible ? "opacity-0 pointer-events-none" : "opacity-100"
             }`}
-            aria-hidden={pickerOpen || exportOpen}
+            aria-hidden={pickerOpen || exportOpen || footerVisible}
           >
             <div
               className="bg-popover/95 backdrop-blur-md shadow-md rounded-[2px] px-4 py-3 flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-center gap-3 lg:gap-x-6"
