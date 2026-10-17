@@ -11,7 +11,7 @@ export function WebsitePreview({ palette: p, radiusPx }: { palette: Palette; rad
       style={{
         fontFamily: "'Inter', sans-serif",
         backgroundColor: n.paper,
-        boxShadow: "var(--elevation-panel)",
+        border: "1px solid hsl(var(--foreground) / 0.25)",
         borderRadius: radiusPx,
       }}
     >
