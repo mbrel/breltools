@@ -392,6 +392,8 @@ const ColorGenerator = () => {
             <div className="sticky top-8 flex flex-col gap-8">
               <div className="flex flex-col gap-3">
                 <span className="text-[11px] font-medium uppercase tracking-widest text-foreground/65">Mood</span>
+                {/* Selected mood: an ink outline, like the selected colour's ring.
+                    A solid ink fill is kept for actions (Export palette). */}
                 <div className="flex flex-col items-start gap-1">
                   {MOODS.map((m) => (
                     <button
@@ -406,7 +408,7 @@ const ColorGenerator = () => {
                       }}
                       aria-pressed={mood === m}
                       className={`w-full text-left px-2 py-1 text-sm font-medium rounded-[2px] transition-colors ${
-                        mood === m ? "bg-foreground text-background" : "bg-transparent text-foreground/65 hover:text-foreground hover:bg-foreground/[0.04]"
+                        mood === m ? "bg-transparent text-foreground ring-[1.5px] ring-inset ring-foreground" : "bg-transparent text-foreground/65 hover:text-foreground hover:bg-foreground/[0.04]"
                       }`}
                     >
                       {MOOD_LABELS[m]}
@@ -558,7 +560,7 @@ const ColorGenerator = () => {
                         }
                       }}
                       className={`shrink-0 whitespace-nowrap px-2 py-0.5 text-sm font-medium rounded-[2px] transition-colors ${
-                        mood === m ? "bg-foreground text-background" : "bg-transparent text-foreground/65 hover:text-foreground"
+                        mood === m ? "bg-transparent text-foreground ring-[1.5px] ring-inset ring-foreground" : "bg-transparent text-foreground/65 hover:text-foreground"
                       }`}
                     >
                       {MOOD_LABELS[m]}
