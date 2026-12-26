@@ -1,23 +1,32 @@
 # Brel Tools
 
-Logic-based, accessible color systems and small production utilities.
+Small, practical tools for designers and builders.
 
-**Live:** https://tools.martinaperez.com
+![Colour Generator](https://martinaperez.com/building/color-generator-stage-poster.jpg)
 
-## What's here
+**Use them:** [tools.martinaperez.com](https://tools.martinaperez.com)
 
-- A color system tool that translates mood into structured, accessible palettes
-- A px-to-Tailwind conversion utility
+## The tools
+
+- **[Colour Generator](https://tools.martinaperez.com/colour-generator):** pick a base colour and a mood, and get an accessible colour system with WCAG AA contrast checks, ready to export as CSS, Tailwind or JSON.
+- **[n8n Pricing Calculator](https://tools.martinaperez.com/n8n-cost-estimator):** describe or upload an n8n workflow and see its monthly cost, including the n8n Cloud plan and services like OpenAI, Gmail and Slack, at different run volumes. Also available as a [Claude Code skill](https://github.com/mbrel/n8n-cost-estimator).
+- **[PX to Tailwind](https://tools.martinaperez.com/px-to-tailwind):** convert pixel values to Tailwind spacing and sizing classes.
+
+## Why it exists
+
+Can accessible colour still feel interesting? The Colour Generator treats accessibility as a starting constraint, not a final check.
 
 ## Stack
 
-Vite, TypeScript, React, shadcn/ui, Tailwind CSS.
+React, Vite, TypeScript, Tailwind CSS, Supabase (edge function for the cost estimate), PostHog.
 
-## Development
+## Run it locally
 
 ```sh
-npm i
+npm install
 npm run dev
 ```
 
-Built by Martina Pérez using Lovable and Claude.
+## About
+
+Designed and built by [Martina Pérez](https://martinaperez.com), Staff Product Designer at n8n.
