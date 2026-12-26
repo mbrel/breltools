@@ -14,9 +14,9 @@ export const PAGES = {
       "Generate logic-based, accessible colour systems from a base colour and mood. Create production-ready palettes with contrast checks.",
   },
   "/n8n-cost-estimator": {
-    title: "n8n Cost Estimator | Brel Tools",
+    title: "n8n Pricing Calculator: Workflow Cost Estimator | Brel Tools",
     description:
-      "Estimate the monthly cost of running an n8n workflow based on executions, runtime and infrastructure assumptions.",
+      "Free n8n pricing calculator. Describe or upload a workflow and get its monthly cost: the n8n Cloud plan plus OpenAI, Gmail, Slack and other services, by run volume.",
   },
   "/px-to-tailwind": {
     title: "PX to Tailwind Converter | Brel Tools",
